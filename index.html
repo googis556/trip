@@ -606,7 +606,8 @@ const I18N = {
     importing: "여행 파일을 불러오는 중…", imported: (n) => `‘${n}’ 여행을 내 여행으로 가져왔어요`,
     importBad: "여행 파일이 아니거나 내용이 망가졌어요. 이 앱에서 공유한 .json 파일을 골라 주세요.", importFail: "여행을 가져오지 못했어요. 잠시 후 다시 해보세요.",
     photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
-    photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoBad: "이 사진은 열 수 없어요. JPG나 PNG 사진을 골라 주세요.",
+    photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoPreparing: "사진을 준비하는 중… (아이폰 사진은 몇 초 걸릴 수 있어요)",
+    photoBad: "이 파일은 사진으로 읽을 수 없어요. 사진첩에서 다른 사진을 고르거나, 휴대폰에서 스크린샷을 찍어 넣어 보세요.",
     photoSaving: "사진을 올리는 중…", photoLoadFail: "사진을 불러오지 못했어요.", photoUploadFail: "사진을 올리지 못했어요. 인터넷 연결을 확인하고 다시 해보세요.",
   },
   en: {
@@ -701,7 +702,8 @@ const I18N = {
     importing: "Opening the trip file…", imported: (n) => `“${n}” added to your trips`,
     importBad: "That isn't a trip file, or it's damaged. Choose a .json file shared from this app.", importFail: "Couldn't import the trip. Try again in a moment.",
     photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
-    photoMax: "An event can have up to 4 photos.", photoBad: "This photo can't be opened. Choose a JPG or PNG photo.",
+    photoMax: "An event can have up to 4 photos.", photoPreparing: "Preparing photos… (iPhone photos can take a few seconds)",
+    photoBad: "This file couldn't be read as a photo. Pick another photo, or take a screenshot of it and add that.",
     photoSaving: "Uploading photos…", photoLoadFail: "Couldn't load the photo.", photoUploadFail: "Couldn't upload the photos. Check your internet connection and try again.",
   },
 };
@@ -1389,7 +1391,7 @@ function openEditor(id, preset) {
   if (id && e.createdByName) who.push(t("addedBy", e.createdByName));
   if (id && e.updatedByName && e.updatedBy !== e.createdBy) who.push(t("editedBy", e.updatedByName));
   $("fWho").textContent = who.join(" · "); show("fWho", who.length > 0);
-  edPhotos = (e.photos || []).map((p) => ({ ...p })); edRemoved = [];
+  edPhotos = (e.photos || []).map((p) => ({ ...p })); edRemoved = []; edBusy = 0; $("fSave").disabled = false;
   renderEdPhotos();
   setFErr("");
   const del = $("fDelete"); del.hidden = !id || !canWrite; del.classList.remove("armed"); del.textContent = t("delete");
@@ -1424,33 +1426,67 @@ function renderEdPhotos() {
     box.append(add);
   }
 }
-// 사진을 줄여서 JPEG 데이터로 만들어요 (휴대폰 사진의 회전 정보도 반영)
-async function shrinkImage(file, maxSide, quality, maxChars) {
+// ---------- 사진 읽기: 어떤 브라우저에서 골라도 열리도록 여러 방법을 차례로 시도해요 ----------
+// 1) 브라우저 기본(createImageBitmap) 2) <img>로 읽기 3) 아이폰 HEIC 등은 변환 도구를 그때만 불러와 JPEG로 바꿔서 읽기
+// 저장은 항상 JPEG라서, 보는 쪽은 어떤 기기·브라우저에서도 열려요
+const HEIC_LIB = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+function imgFromBlob(blob) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob); const img = new Image();
+    img.onload = () => { res({ src: img, w: img.naturalWidth, h: img.naturalHeight, done: () => URL.revokeObjectURL(url) }); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img decode failed")); };
+    img.src = url;
+  });
+}
+async function bitmapFrom(blob) {
   let bmp;
-  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { bmp = await createImageBitmap(file); }
+  try { bmp = await createImageBitmap(blob, { imageOrientation: "from-image" }); } catch { bmp = await createImageBitmap(blob); }
+  if (!bmp.width || !bmp.height) throw new Error("empty bitmap");
+  return { src: bmp, w: bmp.width, h: bmp.height, done: () => bmp.close?.() };
+}
+async function decodePhoto(file) {
+  try { return await bitmapFrom(file); } catch (e1) { console.info("bitmap decode failed", e1); }
+  try { return await imgFromBlob(file); } catch (e2) { console.info("img decode failed", e2); }
+  // 브라우저가 못 읽는 형식(주로 HEIC/HEIF): 변환 도구로 JPEG로 바꿔서 다시 읽어요
+  await loadScript(HEIC_LIB);
+  const out = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+  const jpg = Array.isArray(out) ? out[0] : out;
+  try { return await bitmapFrom(jpg); } catch { return await imgFromBlob(jpg); }
+}
+// 읽은 사진을 줄여서 JPEG 데이터로 만들어요
+function shrinkTo(pic, maxSide, quality, maxChars) {
   let side = maxSide, q = quality, url = "", w = 0, h = 0;
   for (let tries = 0; tries < 8; tries++) {
-    const sc = Math.min(1, side / Math.max(bmp.width, bmp.height));
-    w = Math.max(1, Math.round(bmp.width * sc)); h = Math.max(1, Math.round(bmp.height * sc));
+    const sc = Math.min(1, side / Math.max(pic.w, pic.h));
+    w = Math.max(1, Math.round(pic.w * sc)); h = Math.max(1, Math.round(pic.h * sc));
     const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(bmp, 0, 0, w, h);
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(pic.src, 0, 0, w, h);
     url = c.toDataURL("image/jpeg", q);
     if (url.length <= maxChars) break;
     if (q > 0.55) q -= 0.1; else side = Math.round(side * 0.8);
   }
-  bmp.close?.();
   return { url, w, h };
 }
+let edBusy = 0; // 사진을 준비하는 동안에는 저장을 잠깐 막아요
 $("fPhotoInput").addEventListener("change", async () => {
   const files = [...$("fPhotoInput").files];
+  if (!files.length) return;
+  edBusy++; $("fSave").disabled = true; setFErr(t("photoPreparing"), true);
+  let failed = 0;
   for (const f of files) {
     if (edPhotos.length >= MAX_PHOTOS) { setFErr(t("photoMax")); break; }
     try {
-      const full = await shrinkImage(f, 1600, 0.82, 750000);
-      const thumb = await shrinkImage(f, 240, 0.65, 40000);
-      edPhotos.push({ id: randomId(16), thumb: thumb.url, w: full.w, h: full.h, full: full.url });
-    } catch (ex) { console.warn(ex); setFErr(t("photoBad")); }
+      const pic = await decodePhoto(f);
+      try {
+        const full = shrinkTo(pic, 1600, 0.82, 750000);
+        const thumb = shrinkTo(pic, 240, 0.65, 40000);
+        edPhotos.push({ id: randomId(16), thumb: thumb.url, w: full.w, h: full.h, full: full.url });
+      } finally { pic.done(); }
+      renderEdPhotos();
+    } catch (ex) { console.warn(ex); failed++; }
   }
+  edBusy--; if (!edBusy) $("fSave").disabled = false;
+  if (failed) setFErr(t("photoBad")); else if ($("fErr").textContent === t("photoPreparing")) setFErr("");
   renderEdPhotos();
 });
 
@@ -1507,7 +1543,7 @@ $("fCancel").onclick = closeEditor;
 $("addBtn").onclick = () => openEditor(null, { day: 0, start: 540, end: 600 });
 $("evForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!canWrite) return;
+  if (!canWrite || edBusy) return;
   const title = $("fTitle").value.trim();
   const day = Number($("fDay").value), endDay = Number($("fEndDay").value);
   const start = parseTime($("fStart").value), endT = parseTime($("fEnd").value);
