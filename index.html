@@ -247,20 +247,21 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <body>
 
 <nav class="bar gutter">
-  <a class="brand" href="#"><i></i>여행 일정표</a>
+  <a class="brand" href="#"><i></i><span data-i18n="brand">여행 일정표</span></a>
   <div class="account" id="account"></div>
+  <button class="btn sm plain" id="langBtn" type="button" aria-label="Language / 언어">EN</button>
 </nav>
 
 <!-- 설정 전 -->
 <main class="home gutter" id="setupView" hidden>
   <div class="intro setup">
-    <h1>Firebase 설정이 필요해요</h1>
-    <p>이 앱은 여행 일정표 전용 Firebase 프로젝트에 회원 정보와 일정을 저장해요. 아래 순서대로 한 번만 설정하면 됩니다.</p>
+    <h1 data-i18n="setupTitle">Firebase 설정이 필요해요</h1>
+    <p data-i18n="setupIntro">이 앱은 여행 일정표 전용 Firebase 프로젝트에 회원 정보와 일정을 저장해요. 아래 순서대로 한 번만 설정하면 됩니다.</p>
     <ol>
-      <li>Firebase 콘솔에서 <b>새 프로젝트</b>를 만들어요.</li>
-      <li>Authentication → 로그인 방법 → <b>이메일/비밀번호</b>를 사용 설정해요.</li>
-      <li>Firestore Database를 만들고, 규칙 탭에 <code>firestore.rules</code> 내용을 붙여넣어 게시해요.</li>
-      <li>프로젝트 설정 → 웹 앱 추가 → 나오는 설정값을 <code>firebase-config.js</code>에 붙여넣어요.</li>
+      <li data-i18n-html="setupStep1">Firebase 콘솔에서 <b>새 프로젝트</b>를 만들어요.</li>
+      <li data-i18n-html="setupStep2">Authentication → 로그인 방법 → <b>이메일/비밀번호</b>를 사용 설정해요.</li>
+      <li data-i18n-html="setupStep3">Firestore Database를 만들고, 규칙 탭에 <code>firestore.rules</code> 내용을 붙여넣어 게시해요.</li>
+      <li data-i18n-html="setupStep4">프로젝트 설정 → 웹 앱 추가 → 나오는 설정값을 <code>firebase-config.js</code>에 붙여넣어요.</li>
     </ol>
   </div>
 </main>
@@ -268,18 +269,18 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <!-- 내 여행 목록 -->
 <main class="home gutter" id="homeView" hidden>
   <div class="intro" id="introOut" hidden>
-    <h1>함께 짜는 여행 일정표</h1>
-    <p>시간표에서 시작 시간부터 끝 시간까지 드래그하면 일정이 들어가요. 링크를 보내면 함께 가는 사람과 실시간으로 같이 편집하고, 완성된 일정은 이미지나 PDF로 공유할 수 있어요.</p>
-    <p>개인 이름이나 단체 이름으로 가입하세요. 공유받은 링크가 있으면 로그인하지 않아도 일정을 볼 수 있어요.</p>
+    <h1 data-i18n="introTitle">함께 짜는 여행 일정표</h1>
+    <p data-i18n="intro1">시간표에서 시작 시간부터 끝 시간까지 드래그하면 일정이 들어가요. 링크를 보내면 함께 가는 사람과 실시간으로 같이 편집하고, 완성된 일정은 이미지나 PDF로 공유할 수 있어요.</p>
+    <p data-i18n="intro2">개인 이름이나 단체 이름으로 가입하세요. 공유받은 링크가 있으면 로그인하지 않아도 일정을 볼 수 있어요.</p>
     <div class="actions">
-      <button class="btn primary" type="button" data-auth="signup">회원가입</button>
-      <button class="btn" type="button" data-auth="login">로그인</button>
+      <button class="btn primary" type="button" data-auth="signup" data-i18n="signup">회원가입</button>
+      <button class="btn" type="button" data-auth="login" data-i18n="login">로그인</button>
     </div>
   </div>
   <div id="homeIn" hidden>
     <div class="home-head">
-      <h1>내 여행</h1>
-      <button class="btn primary" id="newTripBtn" type="button">+ 새 여행 만들기</button>
+      <h1 data-i18n="myTrips">내 여행</h1>
+      <button class="btn primary" id="newTripBtn" type="button" data-i18n="newTripBtn">+ 새 여행 만들기</button>
     </div>
     <div class="trips" id="tripList" style="margin-top:14px"></div>
     <p class="err" id="homeErr"></p>
@@ -289,36 +290,36 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <!-- 여행 하나 -->
 <section class="trip" id="tripView" hidden>
   <div id="tripMissing" class="center-msg gutter" hidden>
-    <b style="color:var(--ink);font-size:16px">여행을 찾을 수 없어요</b>
-    <span>링크가 정확한지 확인하거나, 여행을 만든 사람에게 링크를 다시 받아 보세요.</span>
-    <a class="btn" href="#">내 여행으로</a>
+    <b style="color:var(--ink);font-size:16px" data-i18n="missingTitle">여행을 찾을 수 없어요</b>
+    <span data-i18n="missingBody">링크가 정확한지 확인하거나, 여행을 만든 사람에게 링크를 다시 받아 보세요.</span>
+    <a class="btn" href="#" data-i18n="toMyTrips">내 여행으로</a>
   </div>
   <div id="tripMain" style="display:contents">
     <header class="top gutter">
       <div class="title-wrap">
-        <h2 class="trip-title" id="tripTitle">불러오는 중…</h2>
+        <h2 class="trip-title" id="tripTitle" data-i18n="loading">불러오는 중…</h2>
         <div class="dates" id="tripDates"></div>
         <div class="members" id="tripMembers"></div>
       </div>
       <div class="actions">
-        <button class="btn primary" id="addBtn" type="button">+ 일정 추가</button>
-        <button class="btn" id="exportBtn" type="button">이미지·PDF</button>
-        <button class="btn" id="shareBtn" type="button">링크 복사</button>
-        <button class="btn" id="copyBtn" type="button">텍스트 복사</button>
-        <button class="btn" id="settingsBtn" type="button">여행 설정</button>
+        <button class="btn primary" id="addBtn" type="button" data-i18n="addBtn">+ 일정 추가</button>
+        <button class="btn" id="exportBtn" type="button" data-i18n="exportBtn">이미지·PDF</button>
+        <button class="btn" id="shareBtn" type="button" data-i18n="shareBtn">링크 복사</button>
+        <button class="btn" id="copyBtn" type="button" data-i18n="copyBtn">텍스트 복사</button>
+        <button class="btn" id="settingsBtn" type="button" data-i18n="settingsBtn">여행 설정</button>
       </div>
     </header>
     <div class="gutter banner-wrap" id="guestBanner" hidden>
-      <div class="banner"><span>보기 전용이에요. 로그인하면 이 여행을 함께 편집할 수 있어요.</span><button class="btn sm primary" type="button" data-auth="login">로그인 / 회원가입</button></div>
+      <div class="banner"><span data-i18n="guestBanner">보기 전용이에요. 로그인하면 이 여행을 함께 편집할 수 있어요.</span><button class="btn sm primary" type="button" data-auth="login" data-i18n="loginSignup">로그인 / 회원가입</button></div>
     </div>
     <div class="notes gutter">
       <div class="legend" id="legend"></div>
-      <div class="zoom"><span>시간 간격</span><div class="seg" id="zoomSeg">
-        <label><input type="radio" name="zoom" value="48" id="zoom48"><span>보통</span></label>
-        <label><input type="radio" name="zoom" value="80" id="zoom80"><span>넓게</span></label>
-        <label><input type="radio" name="zoom" value="120" id="zoom120"><span>아주 넓게</span></label>
+      <div class="zoom"><span data-i18n="zoomLabel">시간 간격</span><div class="seg" id="zoomSeg">
+        <label><input type="radio" name="zoom" value="48" id="zoom48"><span data-i18n="zoomNormal">보통</span></label>
+        <label><input type="radio" name="zoom" value="80" id="zoom80"><span data-i18n="zoomWide">넓게</span></label>
+        <label><input type="radio" name="zoom" value="120" id="zoom120"><span data-i18n="zoomWider">아주 넓게</span></label>
       </div></div>
-      <div class="status" id="status">불러오는 중…</div>
+      <div class="status" id="status" data-i18n="loading">불러오는 중…</div>
     </div>
     <div class="board-wrap" id="boardWrap">
       <div class="board" id="board"></div>
@@ -330,19 +331,19 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <div class="scrim" id="authSheet" hidden>
   <form class="sheet" id="authForm" novalidate>
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tabLogin" aria-selected="true">로그인</button>
-      <button type="button" role="tab" id="tabSignup" aria-selected="false">회원가입</button>
+      <button type="button" role="tab" id="tabLogin" aria-selected="true" data-i18n="login">로그인</button>
+      <button type="button" role="tab" id="tabSignup" aria-selected="false" data-i18n="signup">회원가입</button>
     </div>
-    <h3 id="authTitle">로그인</h3>
-    <label class="field" id="aNameField" hidden><span>이름 (개인 이름 또는 단체 이름)</span><input id="aName" maxlength="40" autocomplete="nickname" placeholder="예: 김민지, OO교회 청년부"></label>
-    <label class="field"><span>이메일</span><input id="aEmail" type="email" autocomplete="email" inputmode="email"></label>
-    <label class="field" id="aPwField"><span>비밀번호</span><input id="aPw" type="password" autocomplete="current-password" minlength="6"></label>
+    <h3 id="authTitle" data-i18n="login">로그인</h3>
+    <label class="field" id="aNameField" hidden><span data-i18n="nameLabel">이름 (개인 이름 또는 단체 이름)</span><input id="aName" maxlength="40" autocomplete="nickname" placeholder="예: 김민지, OO교회 청년부" data-i18n-ph="namePh"></label>
+    <label class="field"><span data-i18n="email">이메일</span><input id="aEmail" type="email" autocomplete="email" inputmode="email"></label>
+    <label class="field" id="aPwField"><span data-i18n="password">비밀번호</span><input id="aPw" type="password" autocomplete="current-password" minlength="6"></label>
     <p class="err" id="aErr"></p>
     <div class="sheet-foot">
-      <button class="linkish" id="aReset" type="button">비밀번호를 잊었어요</button>
+      <button class="linkish" id="aReset" type="button" data-i18n="forgot">비밀번호를 잊었어요</button>
       <div class="spacer"></div>
-      <button class="btn" id="aCancel" type="button">닫기</button>
-      <button class="btn primary" id="aSubmit" type="submit">로그인</button>
+      <button class="btn" id="aCancel" type="button" data-i18n="close">닫기</button>
+      <button class="btn primary" id="aSubmit" type="submit" data-i18n="login">로그인</button>
     </div>
   </form>
 </div>
@@ -350,37 +351,37 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <!-- 이름 바꾸기 -->
 <div class="scrim" id="nameSheet" hidden>
   <form class="sheet" id="nameForm" novalidate>
-    <h3>표시 이름 바꾸기</h3>
-    <p class="sub">일정에 "추가한 사람"으로 표시되는 이름이에요. 이미 참여한 여행에는 다음에 그 여행을 열 때 반영돼요.</p>
-    <label class="field"><span>이름 (개인 이름 또는 단체 이름)</span><input id="nName" maxlength="40" autocomplete="nickname"></label>
+    <h3 data-i18n="renameTitle">표시 이름 바꾸기</h3>
+    <p class="sub" data-i18n="renameSub">일정에 "추가한 사람"으로 표시되는 이름이에요. 이미 참여한 여행에는 다음에 그 여행을 열 때 반영돼요.</p>
+    <label class="field"><span data-i18n="nameLabel">이름 (개인 이름 또는 단체 이름)</span><input id="nName" maxlength="40" autocomplete="nickname"></label>
     <p class="err" id="nErr"></p>
-    <div class="sheet-foot"><div class="spacer"></div><button class="btn" id="nCancel" type="button">취소</button><button class="btn primary" type="submit">저장</button></div>
+    <div class="sheet-foot"><div class="spacer"></div><button class="btn" id="nCancel" type="button" data-i18n="cancel">취소</button><button class="btn primary" type="submit" data-i18n="save">저장</button></div>
   </form>
 </div>
 
 <!-- 일정 편집 -->
 <div class="scrim" id="editor" hidden>
   <form class="sheet" id="evForm" novalidate>
-    <h3 id="edTitle">일정 추가</h3>
-    <label class="field"><span>제목</span><input id="fTitle" maxlength="80" placeholder="예: 성산일출봉" autocomplete="off"></label>
-    <div class="field"><span>분류</span><div class="cats" id="fCats"></div></div>
+    <h3 id="edTitle" data-i18n="edAdd">일정 추가</h3>
+    <label class="field"><span data-i18n="evTitle">제목</span><input id="fTitle" maxlength="80" placeholder="예: 성산일출봉" data-i18n-ph="titlePh" autocomplete="off"></label>
+    <div class="field"><span data-i18n="category">분류</span><div class="cats" id="fCats"></div></div>
     <div class="row2">
-      <label class="field"><span>시작 날짜</span><select id="fDay"></select></label>
-      <label class="field"><span>시작 시간</span><input id="fStart" type="time" step="300"></label>
+      <label class="field"><span data-i18n="startDate">시작 날짜</span><select id="fDay"></select></label>
+      <label class="field"><span data-i18n="startTime">시작 시간</span><input id="fStart" type="time" step="300"></label>
     </div>
     <div class="row2">
-      <label class="field"><span>종료 날짜</span><select id="fEndDay"></select></label>
-      <label class="field"><span>종료 시간</span><input id="fEnd" type="time" step="300"></label>
+      <label class="field"><span data-i18n="endDate">종료 날짜</span><select id="fEndDay"></select></label>
+      <label class="field"><span data-i18n="endTime">종료 시간</span><input id="fEnd" type="time" step="300"></label>
     </div>
-    <label class="field"><span>장소</span><input id="fPlace" maxlength="120" placeholder="주소나 장소 이름" autocomplete="off"></label>
-    <label class="field"><span>메모</span><textarea id="fMemo" maxlength="500" placeholder="예약번호, 준비물 등"></textarea></label>
+    <label class="field"><span data-i18n="place">장소</span><input id="fPlace" maxlength="120" placeholder="주소나 장소 이름" data-i18n-ph="placePh" autocomplete="off"></label>
+    <label class="field"><span data-i18n="memo">메모</span><textarea id="fMemo" maxlength="500" placeholder="예약번호, 준비물 등" data-i18n-ph="memoPh"></textarea></label>
     <p class="who" id="fWho"></p>
     <p class="err" id="fErr"></p>
     <div class="sheet-foot">
-      <button class="btn danger" id="fDelete" type="button" hidden>삭제</button>
+      <button class="btn danger" id="fDelete" type="button" hidden data-i18n="delete">삭제</button>
       <div class="spacer"></div>
-      <button class="btn" id="fCancel" type="button">닫기</button>
-      <button class="btn primary" id="fSave" type="submit">저장</button>
+      <button class="btn" id="fCancel" type="button" data-i18n="close">닫기</button>
+      <button class="btn primary" id="fSave" type="submit" data-i18n="save">저장</button>
     </div>
   </form>
 </div>
@@ -388,20 +389,20 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <!-- 여행 설정 -->
 <div class="scrim" id="settings" hidden>
   <form class="sheet" id="setForm" novalidate>
-    <h3>여행 설정</h3>
-    <label class="field"><span>여행 이름</span><input id="sTitle" maxlength="60" autocomplete="off"></label>
+    <h3 data-i18n="settingsBtn">여행 설정</h3>
+    <label class="field"><span data-i18n="tripName">여행 이름</span><input id="sTitle" maxlength="60" autocomplete="off"></label>
     <div class="row2">
-      <label class="field"><span>출발일</span><input id="sStart" type="date"></label>
-      <label class="field"><span>돌아오는 날</span><input id="sEnd" type="date"></label>
+      <label class="field"><span data-i18n="departDate">출발일</span><input id="sStart" type="date"></label>
+      <label class="field"><span data-i18n="returnDate">돌아오는 날</span><input id="sEnd" type="date"></label>
     </div>
     <p class="who" id="sLen"></p>
     <p class="err" id="sErr"></p>
     <div class="sheet-foot">
-      <button class="btn danger" id="sClear" type="button">일정 모두 삭제</button>
-      <button class="btn danger" id="sDeleteTrip" type="button" hidden>여행 삭제</button>
+      <button class="btn danger" id="sClear" type="button" data-i18n="clearAll">일정 모두 삭제</button>
+      <button class="btn danger" id="sDeleteTrip" type="button" hidden data-i18n="deleteTrip">여행 삭제</button>
       <div class="spacer"></div>
-      <button class="btn" id="sCancel" type="button">취소</button>
-      <button class="btn primary" type="submit">저장</button>
+      <button class="btn" id="sCancel" type="button" data-i18n="cancel">취소</button>
+      <button class="btn primary" type="submit" data-i18n="save">저장</button>
     </div>
   </form>
 </div>
@@ -409,23 +410,23 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <!-- 이미지·PDF -->
 <div class="scrim" id="exportSheet" hidden>
   <form class="sheet" id="xpForm" novalidate>
-    <h3>이미지·PDF로 공유</h3>
-    <p class="sub" id="xSub">날짜별로 시간, 일정, 장소, 메모를 정리한 표로 만들어요.</p>
-    <label class="field" id="xRangeField"><span>범위</span><select id="xRange"></select></label>
-    <div class="field"><span>형식</span>
+    <h3 data-i18n="exportTitle">이미지·PDF로 공유</h3>
+    <p class="sub" id="xSub" data-i18n="subList">날짜별로 시간, 일정, 장소, 메모를 정리한 표로 만들어요.</p>
+    <label class="field" id="xRangeField"><span data-i18n="range">범위</span><select id="xRange"></select></label>
+    <div class="field"><span data-i18n="format">형식</span>
       <div class="seg">
-        <label><input type="radio" name="xfmt" value="png" id="xPng" checked><span>이미지 (PNG)</span></label>
-        <label><input type="radio" name="xfmt" value="pdf" id="xPdf"><span>PDF (날짜별 페이지)</span></label>
-        <label><input type="radio" name="xfmt" value="week" id="xWeek"><span>주간 시간표 (일~토)</span></label>
+        <label><input type="radio" name="xfmt" value="png" id="xPng" checked><span data-i18n="fmtPng">이미지 (PNG)</span></label>
+        <label><input type="radio" name="xfmt" value="pdf" id="xPdf"><span data-i18n="fmtPdf">PDF (날짜별 페이지)</span></label>
+        <label><input type="radio" name="xfmt" value="week" id="xWeek"><span data-i18n="fmtWeek">주간 시간표 (일~토)</span></label>
       </div>
     </div>
-    <div class="xprev" id="xPrev" aria-label="미리보기"></div>
+    <div class="xprev" id="xPrev" aria-label="미리보기" data-i18n-aria="preview"></div>
     <p class="err" id="xMsg"></p>
     <div class="sheet-foot">
       <div class="spacer"></div>
-      <button class="btn" id="xCancel" type="button">닫기</button>
-      <button class="btn" id="xSave" type="button">파일로 저장</button>
-      <button class="btn primary" id="xShare" type="button" hidden>공유하기</button>
+      <button class="btn" id="xCancel" type="button" data-i18n="close">닫기</button>
+      <button class="btn" id="xSave" type="button" data-i18n="saveFile">파일로 저장</button>
+      <button class="btn primary" id="xShare" type="button" hidden data-i18n="shareFiles">공유하기</button>
     </div>
   </form>
 </div>
@@ -433,10 +434,10 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <!-- 복사 대체 -->
 <div class="scrim" id="copySheet" hidden>
   <div class="sheet">
-    <h3 id="copyTitle">복사</h3>
-    <p class="sub" id="copyMsg">자동 복사가 안 됐어요. 아래 내용을 길게 눌러 복사하세요.</p>
+    <h3 id="copyTitle" data-i18n="copyTitle">복사</h3>
+    <p class="sub" id="copyMsg" data-i18n="copyFallback">자동 복사가 안 됐어요. 아래 내용을 길게 눌러 복사하세요.</p>
     <textarea class="copybox" id="copyText" readonly></textarea>
-    <div class="sheet-foot"><div class="spacer"></div><button class="btn" id="copyClose" type="button">닫기</button></div>
+    <div class="sheet-foot"><div class="spacer"></div><button class="btn" id="copyClose" type="button" data-i18n="close">닫기</button></div>
   </div>
 </div>
 
@@ -446,13 +447,207 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <script type="module">
 import { firebaseConfig } from "./firebase-config.js";
 
+// ---------- 언어 (한국어 / English) ----------
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const I18N = {
+  ko: {
+    langBtn: "EN", htmlLang: "ko",
+    brand: "여행 일정표",
+    setupTitle: "Firebase 설정이 필요해요",
+    setupIntro: "이 앱은 여행 일정표 전용 Firebase 프로젝트에 회원 정보와 일정을 저장해요. 아래 순서대로 한 번만 설정하면 됩니다.",
+    setupStep1: "Firebase 콘솔에서 <b>새 프로젝트</b>를 만들어요.",
+    setupStep2: "Authentication → 로그인 방법 → <b>이메일/비밀번호</b>를 사용 설정해요.",
+    setupStep3: "Firestore Database를 만들고, 규칙 탭에 <code>firestore.rules</code> 내용을 붙여넣어 게시해요.",
+    setupStep4: "프로젝트 설정 → 웹 앱 추가 → 나오는 설정값을 <code>firebase-config.js</code>에 붙여넣어요.",
+    introTitle: "함께 짜는 여행 일정표",
+    intro1: "시간표에서 시작 시간부터 끝 시간까지 드래그하면 일정이 들어가요. 링크를 보내면 함께 가는 사람과 실시간으로 같이 편집하고, 완성된 일정은 이미지나 PDF로 공유할 수 있어요.",
+    intro2: "개인 이름이나 단체 이름으로 가입하세요. 공유받은 링크가 있으면 로그인하지 않아도 일정을 볼 수 있어요.",
+    signup: "회원가입", login: "로그인", loginSignup: "로그인 / 회원가입",
+    myTrips: "내 여행", newTripBtn: "+ 새 여행 만들기",
+    missingTitle: "여행을 찾을 수 없어요", missingBody: "링크가 정확한지 확인하거나, 여행을 만든 사람에게 링크를 다시 받아 보세요.", toMyTrips: "내 여행으로",
+    loading: "불러오는 중…",
+    addBtn: "+ 일정 추가", exportBtn: "이미지·PDF", shareBtn: "링크 복사", copyBtn: "텍스트 복사", settingsBtn: "여행 설정",
+    guestBanner: "보기 전용이에요. 로그인하면 이 여행을 함께 편집할 수 있어요.",
+    zoomLabel: "시간 간격", zoomNormal: "보통", zoomWide: "넓게", zoomWider: "아주 넓게",
+    nameLabel: "이름 (개인 이름 또는 단체 이름)", namePh: "예: 김민지, OO교회 청년부",
+    email: "이메일", password: "비밀번호", forgot: "비밀번호를 잊었어요",
+    close: "닫기", cancel: "취소", save: "저장", delete: "삭제",
+    renameTitle: "표시 이름 바꾸기", renameSub: "일정에 \"추가한 사람\"으로 표시되는 이름이에요. 이미 참여한 여행에는 다음에 그 여행을 열 때 반영돼요.",
+    evTitle: "제목", titlePh: "예: 성산일출봉", category: "분류",
+    startDate: "시작 날짜", startTime: "시작 시간", endDate: "종료 날짜", endTime: "종료 시간",
+    place: "장소", placePh: "주소나 장소 이름", memo: "메모", memoPh: "예약번호, 준비물 등",
+    tripName: "여행 이름", departDate: "출발일", returnDate: "돌아오는 날",
+    clearAll: "일정 모두 삭제", deleteTrip: "여행 삭제",
+    exportTitle: "이미지·PDF로 공유", range: "범위", format: "형식",
+    fmtPng: "이미지 (PNG)", fmtPdf: "PDF (날짜별 페이지)", fmtWeek: "주간 시간표 (일~토)",
+    preview: "미리보기", saveFile: "파일로 저장", shareFiles: "공유하기",
+    copyTitle: "복사", copyFallback: "자동 복사가 안 됐어요. 아래 내용을 길게 눌러 복사하세요.",
+    // 날짜·시간
+    wd: ["일", "월", "화", "수", "목", "금", "토"],
+    mdw: (d, w) => `${d.getMonth() + 1}/${d.getDate()}(${w})`,
+    dayN: (n) => `${n}일차`,
+    range_: (a, b, days) => `${a.getFullYear()}.${a.getMonth() + 1}.${a.getDate()} – ${b.getMonth() + 1}.${b.getDate()} · ${days > 1 ? `${days - 1}박 ` : ""}${days}일`,
+    weekRange: (a, b) => `${a.getFullYear()}.${a.getMonth() + 1}.${a.getDate()}(일) – ${b.getMonth() + 1}.${b.getDate()}(토)`,
+    weekOf: (i, n) => `${i}/${n}주`,
+    tripLen: (n) => n === 1 ? "당일치기" : `${n - 1}박 ${n}일`,
+    headDate: (d, w) => `${d.getMonth() + 1}/${d.getDate()} (${w})`,
+    nextDay: (t) => `다음날 ${t}`, allDay: "종일", contAllDay: "이어서 · 종일", cont: (t) => `이어서 ~${t}`,
+    dayAfterReturn: "돌아온 다음날",
+    cat_move: "이동", cat_see: "관광", cat_eat: "식사", cat_stay: "숙소", cat_shop: "쇼핑", cat_etc: "기타",
+    // 계정
+    honor: " 님", rename: "이름 변경", logout: "로그아웃", loggedOut: "로그아웃했어요", loggedIn: "로그인했어요",
+    authReset: "비밀번호 재설정", submitLogin: "로그인", submitSignup: "가입하기", submitReset: "재설정 메일 받기", pwMin: "6자 이상",
+    err_emailUsed: "이미 가입된 이메일이에요. 로그인 탭에서 로그인하세요.", err_emailBad: "이메일 형식을 확인하세요.", err_emailMissing: "이메일을 입력하세요.",
+    err_pwWeak: "비밀번호는 6자 이상이어야 해요.", err_pwMissing: "비밀번호를 입력하세요.", err_cred: "이메일 또는 비밀번호가 맞지 않아요.",
+    err_tooMany: "시도가 너무 많아요. 잠시 후 다시 해보세요.",
+    err_notAllowed: "이메일 로그인이 아직 켜져 있지 않아요. 관리자가 Firebase Authentication에서 이메일/비밀번호를 사용 설정해야 해요.",
+    err_network: "인터넷 연결을 확인하세요.", err_authOther: "처리하지 못했어요. 입력한 내용을 확인하고 다시 해보세요.",
+    needName: "이름을 입력하세요. 개인 이름이나 단체 이름 모두 괜찮아요.", needNameShort: "이름을 입력하세요.",
+    resetSent: "재설정 메일을 보냈어요. 메일함(스팸함 포함)을 확인하세요.",
+    welcome: (n) => `${n} 님, 가입을 환영해요`, renamed: "이름을 바꿨어요", renameFail: "바꾸지 못했어요. 다시 해보세요.",
+    noName: "이름 없음", meTag: "(나)", meFallback: "나",
+    // 여행 목록
+    noTrips: "아직 여행이 없어요. ‘+ 새 여행 만들기’를 누르거나, 함께 가는 사람에게 받은 여행 링크를 열어 보세요.",
+    editors: (n) => n > 1 ? `${n}명이 함께 편집` : "나만 편집 중", mine: "내가 만든 여행",
+    listFail: "여행 목록을 불러오지 못했어요. 새로고침해 보세요.", newTrip: "새 여행", createFail: "여행을 만들지 못했어요. 잠시 후 다시 해보세요.",
+    // 여행 화면
+    notLoaded: "아직 불러오지 못했어요. 인터넷 연결을 확인하세요.", liveEdit: "실시간 공유 중 · 링크를 받은 사람과 함께 편집돼요", liveView: "실시간으로 업데이트돼요",
+    disconnected: "실시간 연결이 끊겼어요. 새로고침하세요.", eventsFail: "일정을 불러오지 못했어요. 새로고침하세요.",
+    joined: "이 여행의 편집자로 참여했어요", joinFail: "편집자로 참여하지 못했어요. 새로고침해 보세요.",
+    coEditors: "함께 편집: ", untitled: "(제목 없음)",
+    emptyHint: "아직 일정이 없어요. 시간표에서 시작 시간부터 끝 시간까지 <b>드래그</b>하거나 (휴대폰은 <b>탭</b>), 위의 <b>+ 일정 추가</b>로 시간을 직접 입력하세요. 밤 비행기처럼 다음날까지 이어지면 옆 날짜 칸까지 끌면 돼요.",
+    outside: (n) => `여행 기간 밖에 있는 일정 ${n}개가 숨겨져 있어요. 여행 설정에서 돌아오는 날을 늦추세요.`,
+    // 일정 편집
+    edEdit: "일정 수정", edView: "일정 보기", edAdd: "일정 추가", addedBy: (n) => `추가: ${n}`, editedBy: (n) => `마지막 수정: ${n}`,
+    autoNextDay: "종료가 시작보다 이른 시간이라 종료 날짜를 다음날로 맞췄어요.",
+    needTitle: "제목을 입력하세요.", needTimes: "시작·종료 시간을 입력하세요.",
+    endBeforeStart: "종료가 시작보다 늦어야 해요. 다음날 끝나는 일정이면 종료 날짜를 다음날로 고르세요.", tooLong: "일정 하나는 최대 14일까지 만들 수 있어요.",
+    added: "일정을 추가했어요", saved: "저장했어요", deleteConfirm: "한 번 더 누르면 삭제", deleted: "삭제했어요",
+    // 여행 설정
+    max14: " · 최대 14일까지 만들 수 있어요", needDepart: "출발일을 선택하세요.", needReturn: "돌아오는 날을 선택하세요.",
+    returnBefore: "돌아오는 날은 출발일과 같거나 그 뒤여야 해요.", tripMax: "여행은 최대 14일까지 만들 수 있어요.", settingsSaved: "여행 설정을 저장했어요",
+    clearConfirm: (n) => `${n}개 모두 삭제할까요? 한 번 더 누르세요`, cleared: "모든 일정을 삭제했어요",
+    deleteTripConfirm: "함께하는 사람 모두에게서 삭제돼요. 한 번 더 누르세요", tripDeleted: "여행을 삭제했어요",
+    noPermission: "저장 권한이 없어요. 로그인 상태를 확인하고 새로고침해 보세요.", saveFail: "저장하지 못했어요. 인터넷 연결을 확인하고 다시 해보세요.",
+    // 공유
+    linkCopied: "링크를 복사했어요. 받은 사람이 로그인하면 함께 편집할 수 있어요", linkTitle: "여행 링크",
+    noEvents: "일정 없음", textCopied: "일정을 텍스트로 복사했어요. 카톡이나 메모에 붙여넣으세요", textTitle: "텍스트로 복사",
+    allRange: (n) => `전체 일정 (${n}일)`,
+    subList: "날짜별로 시간, 일정, 장소, 메모를 정리한 표로 만들어요.",
+    subWeek: "일요일부터 토요일까지 한 주를 시간표 그대로 휴대폰 화면에 맞춘 이미지로 만들어요. 여행이 여러 주에 걸치면 주마다 한 장씩 만들어요.",
+    foot: (d) => `여행 일정표 · ${d} 기준`,
+    fileTrip: "여행", fileWeek: "주간시간표", fileWeekN: (i) => `-${i}주`, fileAll: "전체일정", fileDay: (n) => `${n}일차`,
+    page: (i, n) => `${i}쪽 / ${n}쪽`, previewMaking: "미리보기를 만드는 중…", previewFail: "미리보기를 만들지 못했어요.", previewFailHint: "인터넷 연결을 확인하고 형식을 다시 골라 보세요.",
+    nFiles: (n) => `파일 ${n}개`, shared: "공유했어요.", savedFiles: (n) => `파일 ${n}개를 저장했어요.`, savedFile: (f) => `${f} 파일을 저장했어요.`,
+    shareFail: "공유하지 못했어요. ‘파일로 저장’으로 받은 뒤 보내 보세요.", saveFileFail: "저장하지 못했어요. 다시 해보세요.",
+  },
+  en: {
+    langBtn: "한국어", htmlLang: "en",
+    brand: "Trip Planner",
+    setupTitle: "Firebase setup needed",
+    setupIntro: "This app stores accounts and itineraries in its own Firebase project. Set it up once with these steps.",
+    setupStep1: "Create a <b>new project</b> in the Firebase console.",
+    setupStep2: "Authentication → Sign-in method → enable <b>Email/Password</b>.",
+    setupStep3: "Create a Firestore database and publish the contents of <code>firestore.rules</code> in the Rules tab.",
+    setupStep4: "Project settings → Add web app → paste the config into <code>firebase-config.js</code>.",
+    introTitle: "Plan trips together",
+    intro1: "Drag on the timetable from a start time to an end time to add an event. Send the link and everyone on the trip edits it live, then share the finished plan as an image or PDF.",
+    intro2: "Sign up with your own name or a group name. Anyone with a shared link can view the plan without logging in.",
+    signup: "Sign up", login: "Log in", loginSignup: "Log in / Sign up",
+    myTrips: "My trips", newTripBtn: "+ New trip",
+    missingTitle: "Trip not found", missingBody: "Check that the link is complete, or ask the person who made the trip to send it again.", toMyTrips: "Go to my trips",
+    loading: "Loading…",
+    addBtn: "+ Add event", exportBtn: "Image · PDF", shareBtn: "Copy link", copyBtn: "Copy text", settingsBtn: "Trip settings",
+    guestBanner: "View only. Log in to edit this trip together.",
+    zoomLabel: "Time scale", zoomNormal: "Normal", zoomWide: "Wide", zoomWider: "Wider",
+    nameLabel: "Name (person or group)", namePh: "e.g. Jamie, Hiking Club",
+    email: "Email", password: "Password", forgot: "Forgot password?",
+    close: "Close", cancel: "Cancel", save: "Save", delete: "Delete",
+    renameTitle: "Change display name", renameSub: "This name appears as \"added by\" on events. Trips you already joined update the next time you open them.",
+    evTitle: "Title", titlePh: "e.g. Old town walk", category: "Category",
+    startDate: "Start date", startTime: "Start time", endDate: "End date", endTime: "End time",
+    place: "Place", placePh: "Address or place name", memo: "Notes", memoPh: "Booking number, things to bring…",
+    tripName: "Trip name", departDate: "Departure", returnDate: "Return",
+    clearAll: "Delete all events", deleteTrip: "Delete trip",
+    exportTitle: "Share as image or PDF", range: "Range", format: "Format",
+    fmtPng: "Image (PNG)", fmtPdf: "PDF (page per day)", fmtWeek: "Weekly timetable (Sun–Sat)",
+    preview: "Preview", saveFile: "Save file", shareFiles: "Share",
+    copyTitle: "Copy", copyFallback: "Couldn't copy automatically. Press and hold the text below to copy it.",
+    wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    mdw: (d, w) => `${w} ${d.getMonth() + 1}/${d.getDate()}`,
+    dayN: (n) => `Day ${n}`,
+    range_: (a, b, days) => `${MON[a.getMonth()]} ${a.getDate()} – ${MON[b.getMonth()]} ${b.getDate()}, ${b.getFullYear()} · ${days === 1 ? "day trip" : `${days} days, ${days - 1} night${days > 2 ? "s" : ""}`}`,
+    weekRange: (a, b) => `Sun ${MON[a.getMonth()]} ${a.getDate()} – Sat ${MON[b.getMonth()]} ${b.getDate()}, ${b.getFullYear()}`,
+    weekOf: (i, n) => `week ${i}/${n}`,
+    tripLen: (n) => n === 1 ? "Day trip" : `${n} days, ${n - 1} night${n > 2 ? "s" : ""}`,
+    headDate: (d, w) => `${w} ${d.getMonth() + 1}/${d.getDate()}`,
+    nextDay: (t) => `next day ${t}`, allDay: "All day", contAllDay: "cont. · all day", cont: (t) => `cont. ~${t}`,
+    dayAfterReturn: "day after return",
+    cat_move: "Transport", cat_see: "Sightseeing", cat_eat: "Food", cat_stay: "Stay", cat_shop: "Shopping", cat_etc: "Other",
+    honor: "", rename: "Change name", logout: "Log out", loggedOut: "Logged out", loggedIn: "Logged in",
+    authReset: "Reset password", submitLogin: "Log in", submitSignup: "Sign up", submitReset: "Send reset email", pwMin: "At least 6 characters",
+    err_emailUsed: "This email already has an account. Log in on the Log in tab.", err_emailBad: "Check the email address.", err_emailMissing: "Enter your email.",
+    err_pwWeak: "Use at least 6 characters for the password.", err_pwMissing: "Enter your password.", err_cred: "The email or password is incorrect.",
+    err_tooMany: "Too many attempts. Wait a moment and try again.",
+    err_notAllowed: "Email sign-in isn't turned on yet. The admin needs to enable Email/Password in Firebase Authentication.",
+    err_network: "Check your internet connection.", err_authOther: "That didn't work. Check what you entered and try again.",
+    needName: "Enter a name. A personal or group name both work.", needNameShort: "Enter a name.",
+    resetSent: "Reset email sent. Check your inbox, including spam.",
+    welcome: (n) => `Welcome, ${n}!`, renamed: "Name changed", renameFail: "Couldn't change the name. Try again.",
+    noName: "No name", meTag: " (you)", meFallback: "You",
+    noTrips: "No trips yet. Tap ‘+ New trip’, or open a trip link someone sent you.",
+    editors: (n) => n > 1 ? `${n} people editing` : "Only you", mine: "Created by you",
+    listFail: "Couldn't load your trips. Try refreshing.", newTrip: "New trip", createFail: "Couldn't create the trip. Try again in a moment.",
+    notLoaded: "Not loaded yet. Check your internet connection.", liveEdit: "Live · everyone with the link edits together", liveView: "Updates live",
+    disconnected: "Live connection lost. Refresh the page.", eventsFail: "Couldn't load events. Refresh the page.",
+    joined: "You joined this trip as an editor", joinFail: "Couldn't join as an editor. Try refreshing.",
+    coEditors: "Editors: ", untitled: "(untitled)",
+    emptyHint: "No events yet. <b>Drag</b> on the timetable from a start time to an end time (on phones, <b>tap</b>), or use <b>+ Add event</b> above to type the times. For things that run past midnight, like a night flight, drag into the next day's column.",
+    outside: (n) => `${n} event${n > 1 ? "s are" : " is"} outside the trip dates and hidden. Move the return date later in Trip settings.`,
+    edEdit: "Edit event", edView: "Event", edAdd: "Add event", addedBy: (n) => `Added by ${n}`, editedBy: (n) => `Last edited by ${n}`,
+    autoNextDay: "The end time was earlier than the start, so the end date moved to the next day.",
+    needTitle: "Enter a title.", needTimes: "Enter the start and end times.",
+    endBeforeStart: "The end must be after the start. If it ends the next day, pick the next day as the end date.", tooLong: "An event can be up to 14 days long.",
+    added: "Event added", saved: "Saved", deleteConfirm: "Tap again to delete", deleted: "Deleted",
+    max14: " · trips can be up to 14 days", needDepart: "Choose a departure date.", needReturn: "Choose a return date.",
+    returnBefore: "The return date must be on or after the departure date.", tripMax: "Trips can be up to 14 days.", settingsSaved: "Trip settings saved",
+    clearConfirm: (n) => `Delete all ${n}? Tap again to confirm`, cleared: "All events deleted",
+    deleteTripConfirm: "This deletes it for everyone. Tap again to confirm", tripDeleted: "Trip deleted",
+    noPermission: "You don't have permission to save. Check that you're logged in and refresh.", saveFail: "Couldn't save. Check your internet connection and try again.",
+    linkCopied: "Link copied. Anyone who logs in from it can edit with you", linkTitle: "Trip link",
+    noEvents: "No events", textCopied: "Itinerary copied as text. Paste it into a chat or notes", textTitle: "Copy as text",
+    allRange: (n) => `Whole trip (${n} days)`,
+    subList: "A table of each day's times, events, places and notes.",
+    subWeek: "Each Sunday–Saturday week as a timetable image sized for phone screens. Trips spanning several weeks get one image per week.",
+    foot: (d) => `Trip Planner · as of ${d}`,
+    fileTrip: "trip", fileWeek: "weekly", fileWeekN: (i) => `-week${i}`, fileAll: "itinerary", fileDay: (n) => `day${n}`,
+    page: (i, n) => `Page ${i} of ${n}`, previewMaking: "Making the preview…", previewFail: "Couldn't make the preview.", previewFailHint: "Check your internet connection and pick the format again.",
+    nFiles: (n) => `${n} files`, shared: "Shared.", savedFiles: (n) => `Saved ${n} files.`, savedFile: (f) => `Saved ${f}.`,
+    shareFail: "Couldn't share. Save the file first, then send it.", saveFileFail: "Couldn't save. Try again.",
+  },
+};
+let lang = "ko";
+try { const s = localStorage.getItem("trip.lang"); lang = s === "en" || s === "ko" ? s : ((navigator.language || "").toLowerCase().startsWith("ko") ? "ko" : "en"); } catch { lang = (navigator.language || "").toLowerCase().startsWith("ko") ? "ko" : "en"; }
+function t(key, ...args) { const v = I18N[lang][key] ?? I18N.ko[key]; return typeof v === "function" ? v(...args) : v; }
+const wd = (i) => t("wd")[i];
+const catLabel = (id) => t("cat_" + id);
+// 화면에 고정된 문구: data-i18n(글자), data-i18n-html(굵게 등 포함), data-i18n-ph(입력칸 안내), data-i18n-aria
+function applyStatic() {
+  document.documentElement.lang = t("htmlLang");
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  const lb = document.getElementById("langBtn"); if (lb) lb.textContent = t("langBtn");
+}
+
+
 const FB = "https://www.gstatic.com/firebasejs/10.7.1/";
 const CATS = [
-  { id: "move", label: "이동", fg: "#2f6fd0", bg: "#e4eefc" }, { id: "see", label: "관광", fg: "#0b8a73", bg: "#ddf3ee" },
-  { id: "eat", label: "식사", fg: "#c8641a", bg: "#fcebdc" }, { id: "stay", label: "숙소", fg: "#6f4fc4", bg: "#ece6fa" },
-  { id: "shop", label: "쇼핑", fg: "#bf3d77", bg: "#fae3ee" }, { id: "etc", label: "기타", fg: "#5b6b73", bg: "#e9eef0" },
+  { id: "move", fg: "#2f6fd0", bg: "#e4eefc" }, { id: "see", fg: "#0b8a73", bg: "#ddf3ee" },
+  { id: "eat", fg: "#c8641a", bg: "#fcebdc" }, { id: "stay", fg: "#6f4fc4", bg: "#ece6fa" },
+  { id: "shop", fg: "#bf3d77", bg: "#fae3ee" }, { id: "etc", fg: "#5b6b73", bg: "#e9eef0" },
 ];
-const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const SNAP = 15;
 const MIN_EV_PX = 20; // 일정 칸의 최소 높이 (한 줄)
 const MAX_LEN = 14 * 1440; // 일정 하나의 최대 길이 (분): 여행 최대 기간과 같은 14일
@@ -462,9 +657,9 @@ function endLabel(end, day = 0) {
   const off = Math.floor(end / 1440);
   if (!off) return hhmm(end);
   if (end === 1440) return "24:00";
-  if (off === 1) return `다음날 ${hhmm(end % 1440)}`;
+  if (off === 1) return t("nextDay", hhmm(end % 1440));
   const d = dayDate(day + off);
-  return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) ${hhmm(end % 1440)}`;
+  return `${t("mdw", d, wd(d.getDay()))} ${hhmm(end % 1440)}`;
 }
 function spanLabel(e) { return `${hhmm(e.start)}–${endLabel(e.end, e.day || 0)}`; }
 // 날짜별 목록(텍스트 복사, 목록 이미지, PDF)에 들어갈 항목: 그날 시작한 일정 + 전날부터 이어지는 일정
@@ -476,7 +671,7 @@ function dayItems(d) {
     if (d < e.day) continue;
     const endHere = e.end - (d - e.day) * 1440;
     if (endHere <= 0) continue;
-    if (endHere >= 1440) out.push({ e, cont: true, label: "종일", key: -2 });
+    if (endHere >= 1440) out.push({ e, cont: true, label: t("allDay"), key: -2 });
     else out.push({ e, cont: true, label: `~${hhmm(endHere)}`, key: -1 });
   }
   return out.sort((a, b) => a.key - b.key || a.e.start - b.e.start);
@@ -516,6 +711,8 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet
 document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("pointerdown", (e) => { if (e.target === s) s.hidden = true; }));
 $("copyClose").onclick = () => show("copySheet", false);
 
+applyStatic();
+
 // ---------- setup check ----------
 if (!firebaseConfig || !firebaseConfig.apiKey) {
   show("setupView");
@@ -552,14 +749,14 @@ const evRef = (id) => F.doc(fs, "trips", tripId, "events", id);
 
 // ---------- dates ----------
 const dayDate = (i, start = info.start) => { const [y, mo, d] = start.split("-").map(Number); return new Date(y, mo - 1, d + i); };
-const dayLabel = (i) => { const d = dayDate(i); return `${i + 1}일차 · ${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const dayLabel = (i) => { const d = dayDate(i); return `${t("dayN", i + 1)} · ${t("mdw", d, wd(d.getDay()))}`; };
 function rangeText(start, days) {
   const a = dayDate(0, start), b = dayDate(days - 1, start);
-  return `${a.getFullYear()}.${a.getMonth() + 1}.${a.getDate()} – ${b.getMonth() + 1}.${b.getDate()} · ${days > 1 ? `${days - 1}박 ` : ""}${days}일`;
+  return t("range_", a, b, days);
 }
 function readTrip(d) {
   return {
-    title: str(d.title || "새 여행", 60),
+    title: str(d.title || t("newTrip"), 60),
     start: /^\d{4}-\d{2}-\d{2}$/.test(d.start) ? d.start : iso(new Date()),
     days: Math.max(1, Math.min(14, Math.floor(Number(d.days) || 3))),
   };
@@ -569,14 +766,14 @@ function readTrip(d) {
 function renderAccount() {
   const box = $("account"); box.textContent = "";
   if (!me) {
-    const b = document.createElement("button"); b.className = "btn sm primary"; b.type = "button"; b.dataset.auth = "login"; b.textContent = "로그인 / 회원가입";
+    const b = document.createElement("button"); b.className = "btn sm primary"; b.type = "button"; b.dataset.auth = "login"; b.textContent = t("loginSignup");
     box.append(b); return;
   }
   const who = document.createElement("span"); who.className = "me";
-  const b = document.createElement("b"); b.textContent = myName; who.append(b, " 님");
-  const rename = document.createElement("button"); rename.className = "btn sm plain"; rename.type = "button"; rename.textContent = "이름 변경"; rename.onclick = openRename;
-  const out = document.createElement("button"); out.className = "btn sm"; out.type = "button"; out.textContent = "로그아웃";
-  out.onclick = async () => { await A.signOut(auth); toast("로그아웃했어요"); };
+  const b = document.createElement("b"); b.textContent = myName; who.append(b, t("honor"));
+  const rename = document.createElement("button"); rename.className = "btn sm plain"; rename.type = "button"; rename.textContent = t("rename"); rename.onclick = openRename;
+  const out = document.createElement("button"); out.className = "btn sm"; out.type = "button"; out.textContent = t("logout");
+  out.onclick = async () => { await A.signOut(auth); toast(t("loggedOut")); };
   box.append(who, rename, out);
 }
 document.addEventListener("click", (e) => { const t = e.target.closest("[data-auth]"); if (t) openAuth(t.dataset.auth); });
@@ -587,13 +784,13 @@ function setAuthMode(mode) {
   authMode = mode;
   $("tabLogin").setAttribute("aria-selected", String(mode === "login"));
   $("tabSignup").setAttribute("aria-selected", String(mode === "signup"));
-  $("authTitle").textContent = { login: "로그인", signup: "회원가입", reset: "비밀번호 재설정" }[mode];
-  $("aSubmit").textContent = { login: "로그인", signup: "가입하기", reset: "재설정 메일 받기" }[mode];
+  $("authTitle").textContent = { login: t("login"), signup: t("signup"), reset: t("authReset") }[mode];
+  $("aSubmit").textContent = { login: t("submitLogin"), signup: t("submitSignup"), reset: t("submitReset") }[mode];
   show("aNameField", mode === "signup");
   show("aPwField", mode !== "reset");
   show("aReset", mode === "login");
   $("aPw").autocomplete = mode === "signup" ? "new-password" : "current-password";
-  $("aPw").placeholder = mode === "signup" ? "6자 이상" : "";
+  $("aPw").placeholder = mode === "signup" ? t("pwMin") : "";
   $("aErr").textContent = ""; $("aErr").classList.remove("ok");
 }
 function openAuth(mode) { setAuthMode(mode === "signup" ? "signup" : "login"); show("authSheet"); setTimeout(() => (mode === "signup" ? $("aName") : $("aEmail")).focus(), 30); }
@@ -602,43 +799,35 @@ $("tabSignup").onclick = () => setAuthMode("signup");
 $("aReset").onclick = () => setAuthMode("reset");
 $("aCancel").onclick = () => show("authSheet", false);
 const AUTH_ERR = {
-  "auth/email-already-in-use": "이미 가입된 이메일이에요. 로그인 탭에서 로그인하세요.",
-  "auth/invalid-email": "이메일 형식을 확인하세요.",
-  "auth/missing-email": "이메일을 입력하세요.",
-  "auth/weak-password": "비밀번호는 6자 이상이어야 해요.",
-  "auth/missing-password": "비밀번호를 입력하세요.",
-  "auth/invalid-credential": "이메일 또는 비밀번호가 맞지 않아요.",
-  "auth/invalid-login-credentials": "이메일 또는 비밀번호가 맞지 않아요.",
-  "auth/wrong-password": "이메일 또는 비밀번호가 맞지 않아요.",
-  "auth/user-not-found": "이메일 또는 비밀번호가 맞지 않아요.",
-  "auth/too-many-requests": "시도가 너무 많아요. 잠시 후 다시 해보세요.",
-  "auth/operation-not-allowed": "이메일 로그인이 아직 켜져 있지 않아요. 관리자가 Firebase Authentication에서 이메일/비밀번호를 사용 설정해야 해요.",
-  "auth/network-request-failed": "인터넷 연결을 확인하세요.",
+  "auth/email-already-in-use": "err_emailUsed", "auth/invalid-email": "err_emailBad", "auth/missing-email": "err_emailMissing",
+  "auth/weak-password": "err_pwWeak", "auth/missing-password": "err_pwMissing",
+  "auth/invalid-credential": "err_cred", "auth/invalid-login-credentials": "err_cred", "auth/wrong-password": "err_cred", "auth/user-not-found": "err_cred",
+  "auth/too-many-requests": "err_tooMany", "auth/operation-not-allowed": "err_notAllowed", "auth/network-request-failed": "err_network",
 };
 $("authForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const err = $("aErr"); err.classList.remove("ok"); err.textContent = "";
   const email = $("aEmail").value.trim(), pw = $("aPw").value, name = $("aName").value.trim();
-  if (authMode === "signup" && !name) { err.textContent = "이름을 입력하세요. 개인 이름이나 단체 이름 모두 괜찮아요."; $("aName").focus(); return; }
+  if (authMode === "signup" && !name) { err.textContent = t("needName"); $("aName").focus(); return; }
   $("aSubmit").disabled = true;
   try {
     if (authMode === "reset") {
       await A.sendPasswordResetEmail(auth, email);
-      err.classList.add("ok"); err.textContent = "재설정 메일을 보냈어요. 메일함(스팸함 포함)을 확인하세요.";
+      err.classList.add("ok"); err.textContent = t("resetSent");
     } else if (authMode === "signup") {
       pendingName = name.slice(0, 40);
       const cred = await A.createUserWithEmailAndPassword(auth, email, pw);
       await A.updateProfile(cred.user, { displayName: pendingName });
       myName = pendingName; renderAccount();
-      show("authSheet", false); toast(`${myName} 님, 가입을 환영해요`);
+      show("authSheet", false); toast(t("welcome", myName));
       route();
     } else {
       await A.signInWithEmailAndPassword(auth, email, pw);
-      show("authSheet", false); toast("로그인했어요");
+      show("authSheet", false); toast(t("loggedIn"));
     }
   } catch (ex) {
     console.error(ex);
-    err.textContent = AUTH_ERR[ex.code] || "처리하지 못했어요. 입력한 내용을 확인하고 다시 해보세요.";
+    err.textContent = t(AUTH_ERR[ex.code] || "err_authOther");
   } finally { $("aSubmit").disabled = false; }
 });
 
@@ -648,12 +837,12 @@ $("nCancel").onclick = () => show("nameSheet", false);
 $("nameForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("nName").value.trim().slice(0, 40);
-  if (!name) { $("nErr").textContent = "이름을 입력하세요."; return; }
+  if (!name) { $("nErr").textContent = t("needNameShort"); return; }
   try {
     await A.updateProfile(me, { displayName: name });
-    myName = name; renderAccount(); show("nameSheet", false); toast("이름을 바꿨어요");
+    myName = name; renderAccount(); show("nameSheet", false); toast(t("renamed"));
     if (isMember() && trip.members?.[me.uid] !== name) await F.updateDoc(tripRef(), { [`members.${me.uid}`]: name, updatedAt: Date.now() }).catch(console.error);
-  } catch (ex) { console.error(ex); $("nErr").textContent = "바꾸지 못했어요. 다시 해보세요."; }
+  } catch (ex) { console.error(ex); $("nErr").textContent = t("renameFail"); }
 });
 
 // ---------- routing ----------
@@ -669,10 +858,10 @@ window.addEventListener("hashchange", route);
 function openHome() {
   tripId = null; trip = null;
   show("tripView", false); show("homeView");
-  document.title = "여행 일정표";
+  document.title = t("brand");
   show("introOut", !me); show("homeIn", !!me);
   if (!me) return;
-  const list = $("tripList"); list.innerHTML = '<div class="empty">불러오는 중…</div>';
+  const list = $("tripList"); list.innerHTML = `<div class="empty">${t("loading")}</div>`;
   const q = F.query(F.collection(fs, "trips"), F.where("memberIds", "array-contains", me.uid));
   unsubs.push(F.onSnapshot(q, (snap) => {
     $("homeErr").textContent = "";
@@ -680,20 +869,20 @@ function openHome() {
     list.textContent = "";
     if (!rows.length) {
       const e = document.createElement("div"); e.className = "empty";
-      e.textContent = "아직 여행이 없어요. ‘+ 새 여행 만들기’를 누르거나, 함께 가는 사람에게 받은 여행 링크를 열어 보세요.";
+      e.textContent = t("noTrips");
       list.append(e); return;
     }
     for (const r of rows) {
-      const t = readTrip(r);
+      const tr = readTrip(r);
       const a = document.createElement("a"); a.className = "trip-card"; a.href = "#" + r.id;
-      const b = document.createElement("b"); b.textContent = t.title;
-      const d = document.createElement("div"); d.className = "dates"; d.textContent = rangeText(t.start, t.days);
-      const m = document.createElement("small"); const n = (r.memberIds || []).length; m.textContent = n > 1 ? `${n}명이 함께 편집` : "나만 편집 중";
+      const b = document.createElement("b"); b.textContent = tr.title;
+      const d = document.createElement("div"); d.className = "dates"; d.textContent = rangeText(tr.start, tr.days);
+      const m = document.createElement("small"); const n = (r.memberIds || []).length; m.textContent = t("editors", n);
       a.append(b, d, m);
-      if (r.ownerId === me.uid) { const p = document.createElement("span"); p.className = "pill"; p.textContent = "내가 만든 여행"; a.append(p); }
+      if (r.ownerId === me.uid) { const p = document.createElement("span"); p.className = "pill"; p.textContent = t("mine"); a.append(p); }
       list.append(a);
     }
-  }, (err) => { console.error(err); $("homeErr").textContent = "여행 목록을 불러오지 못했어요. 새로고침해 보세요."; }));
+  }, (err) => { console.error(err); $("homeErr").textContent = t("listFail"); }));
 }
 $("newTripBtn").onclick = async () => {
   if (!me) return openAuth("login");
@@ -701,13 +890,13 @@ $("newTripBtn").onclick = async () => {
   $("newTripBtn").disabled = true;
   try {
     await F.setDoc(tripRef(id), {
-      title: "새 여행", start: iso(new Date()), days: 3,
+      title: t("newTrip"), start: iso(new Date()), days: 3,
       ownerId: me.uid, members: { [me.uid]: myName }, memberIds: [me.uid],
       createdAt: Date.now(), updatedAt: Date.now(),
     });
     location.hash = id;
     setTimeout(() => $("settingsBtn").click(), 400);
-  } catch (ex) { console.error(ex); $("homeErr").textContent = "여행을 만들지 못했어요. 잠시 후 다시 해보세요."; }
+  } catch (ex) { console.error(ex); $("homeErr").textContent = t("createFail"); }
   finally { $("newTripBtn").disabled = false; }
 };
 
@@ -715,12 +904,12 @@ $("newTripBtn").onclick = async () => {
 function openTrip(id) {
   tripId = id; trip = null; events = new Map(); canWrite = false; joining = false;
   show("homeView", false); show("tripView"); show("tripMissing", false); $("tripMain").style.display = "contents";
-  $("tripTitle").textContent = "불러오는 중…"; $("tripDates").textContent = ""; $("tripMembers").textContent = "";
-  setStatus("불러오는 중…");
+  $("tripTitle").textContent = t("loading"); $("tripDates").textContent = ""; $("tripMembers").textContent = "";
+  setStatus(t("loading"));
   renderTrip(); scrolled = false;
   const loaded = { trip: false, events: false };
-  const timer = setTimeout(() => { if (!loaded.trip || !loaded.events) setStatus("아직 불러오지 못했어요. 인터넷 연결을 확인하세요.", true); }, 10000);
-  const done = () => { if (loaded.trip && loaded.events) { clearTimeout(timer); setStatus(canWrite ? "실시간 공유 중 · 링크를 받은 사람과 함께 편집돼요" : "실시간으로 업데이트돼요", false); } };
+  const timer = setTimeout(() => { if (!loaded.trip || !loaded.events) setStatus(t("notLoaded"), true); }, 10000);
+  const done = () => { if (loaded.trip && loaded.events) { clearTimeout(timer); setStatus(canWrite ? t("liveEdit") : t("liveView"), false); } };
   unsubs.push(() => clearTimeout(timer));
   unsubs.push(F.onSnapshot(tripRef(), (snap) => {
     loaded.trip = true;
@@ -729,30 +918,35 @@ function openTrip(id) {
     canWrite = isMember();
     if (me && !canWrite && !joining) joinTrip();
     if (!drag) renderTrip(); done();
-  }, (err) => { console.error(err); clearTimeout(timer); if (err.code === "permission-denied") showMissing(); else setStatus("실시간 연결이 끊겼어요. 새로고침하세요.", true); }));
+  }, (err) => { console.error(err); clearTimeout(timer); if (err.code === "permission-denied") showMissing(); else setStatus(t("disconnected"), true); }));
   unsubs.push(F.onSnapshot(evCol(), (snap) => {
     loaded.events = true;
     const m = new Map(); snap.docs.forEach((d) => m.set(d.id, clampEv(d.data()))); events = m;
     if (!drag) renderTrip();
     if (!scrolled && snap.size) { scrolled = true; scrollToMorning(); }
     done();
-  }, (err) => { console.error(err); clearTimeout(timer); setStatus("일정을 불러오지 못했어요. 새로고침하세요.", true); }));
+  }, (err) => { console.error(err); clearTimeout(timer); setStatus(t("eventsFail"), true); }));
 }
 let scrolled = false;
-function showMissing() { show("tripMissing"); $("tripMain").style.display = "none"; document.title = "여행을 찾을 수 없어요"; }
+function showMissing() { show("tripMissing"); $("tripMain").style.display = "none"; document.title = t("missingTitle"); }
 async function joinTrip() {
   joining = true;
   try {
     await F.updateDoc(tripRef(), { [`members.${me.uid}`]: myName, memberIds: F.arrayUnion(me.uid), updatedAt: Date.now() });
-    toast("이 여행의 편집자로 참여했어요");
-  } catch (ex) { console.error(ex); setStatus("편집자로 참여하지 못했어요. 새로고침해 보세요.", true); }
+    toast(t("joined"));
+  } catch (ex) { console.error(ex); setStatus(t("joinFail"), true); }
 }
 
 // ---------- board render ----------
 const board = $("board");
 const wrap = $("boardWrap");
-$("legend").innerHTML = CATS.map((c) => `<span class="cat-${c.id}"><i></i>${c.label}</span>`).join("");
-$("fCats").innerHTML = CATS.map((c) => `<label class="cat-${c.id}"><input type="radio" name="cat" value="${c.id}" id="cat-${c.id}"><span>${c.label}</span></label>`).join("");
+function renderCats() {
+  const picked = (document.querySelector('input[name="cat"]:checked') || {}).value;
+  $("legend").innerHTML = CATS.map((c) => `<span class="cat-${c.id}"><i></i>${catLabel(c.id)}</span>`).join("");
+  $("fCats").innerHTML = CATS.map((c) => `<label class="cat-${c.id}"><input type="radio" name="cat" value="${c.id}" id="cat-${c.id}"><span>${catLabel(c.id)}</span></label>`).join("");
+  if (picked) $("cat-" + picked).checked = true;
+}
+renderCats();
 
 // 겹침 배치: 시간이 실제로 겹치는 일정끼리만 나란히 놓아요 (끝 시각 = 다음 시작 시각이면 겹치지 않음)
 // _next: 이 일정 아래로 바로 이어지는 일정의 시작 시각. 짧은 일정의 최소 높이는 여기까지만 늘려서 아래 일정을 가리지 않아요
@@ -777,11 +971,11 @@ function layoutDay(list) {
 function renderTrip() {
   if (trip) {
     $("tripTitle").textContent = info.title;
-    document.title = `${info.title} · 여행 일정표`;
+    document.title = `${info.title} · ${t("brand")}`;
     $("tripDates").textContent = rangeText(info.start, info.days);
-    const names = Object.entries(trip.members || {}).map(([uid, n]) => (me && uid === me.uid ? `${n || "나"}(나)` : n || "이름 없음"));
+    const names = Object.entries(trip.members || {}).map(([uid, n]) => (me && uid === me.uid ? `${n || t("meFallback")}${t("meTag")}` : n || t("noName")));
     const mem = $("tripMembers"); mem.textContent = "";
-    if (names.length) { mem.append("함께 편집: "); const b = document.createElement("b"); b.textContent = names.join(" · "); mem.append(b); }
+    if (names.length) { mem.append(t("coEditors")); const b = document.createElement("b"); b.textContent = names.join(" · "); mem.append(b); }
   }
   board.classList.toggle("editable", canWrite);
   show("addBtn", canWrite); show("settingsBtn", canWrite);
@@ -808,7 +1002,7 @@ function renderTrip() {
     const evHtml = layoutDay(byDay[d]).map((e) => {
       const w = 100 / e._lanes, dur = e.end - e.start, px = (dur / 60) * hourPx - 2;
       const cls = ["ev", "cat-" + e.cat, px < 44 ? "short" : "", px < 22 ? "tiny" : "", e.first ? "" : "cont", drag && drag.id === e.id && drag.moved ? "dragging" : ""].join(" ");
-      const label = e.first ? spanLabel(e.full) : (e.end >= 1440 ? "이어서 · 종일" : `이어서 ~${hhmm(e.end)}`);
+      const label = e.first ? spanLabel(e.full) : (e.end >= 1440 ? t("contAllDay") : t("cont", hhmm(e.end)));
       return `<div class="${cls}" data-id="${e.id}" tabindex="0" role="button" style="top:calc(var(--hour) * ${e.start / 60});height:${Math.max(px, Math.min(MIN_EV_PX, ((e._next - e.start) / 60) * hourPx - 2))}px;left:calc(${e._lane * w}% + 3px);width:calc(${w}% - 6px)"><div class="t">${label}</div><div class="n"></div><div class="p"></div>${canWrite && e.last ? '<div class="grip" data-grip="1"></div>' : ""}</div>`;
     }).join("");
     let ghost = "";
@@ -816,21 +1010,21 @@ function renderTrip() {
       const s = Math.max(0, drag.startAbs - d * 1440), en = Math.min(1440, drag.endAbs - d * 1440);
       if (en > s) {
         const first = drag.startAbs >= d * 1440;
-        const txt = first ? spanLabel({ start: s, end: drag.endAbs - d * 1440, day: d }) : `이어서 ~${hhmm(en)}`;
+        const txt = first ? spanLabel({ start: s, end: drag.endAbs - d * 1440, day: d }) : t("cont", hhmm(en));
         ghost = `<div class="ghost" style="top:calc(var(--hour) * ${s / 60});height:calc(var(--hour) * ${(en - s) / 60})">${txt}</div>`;
       }
     }
-    html += `<div class="col"><div class="head${wk ? " weekend" : ""}"><b>${d + 1}일차</b><small>${dt.getMonth() + 1}/${dt.getDate()} (${WD[dt.getDay()]})</small></div><div class="body" data-day="${d}">${evHtml}${ghost}</div></div>`;
+    html += `<div class="col"><div class="head${wk ? " weekend" : ""}"><b>${t("dayN", d + 1)}</b><small>${t("headDate", dt, wd(dt.getDay()))}</small></div><div class="body" data-day="${d}">${evHtml}${ghost}</div></div>`;
   }
-  if (trip && !events.size && canWrite && !drag) html += `<div class="empty-hint">아직 일정이 없어요. 시간표에서 시작 시간부터 끝 시간까지 <b>드래그</b>하거나 (휴대폰은 <b>탭</b>), 위의 <b>+ 일정 추가</b>로 시간을 직접 입력하세요. 밤 비행기처럼 다음날까지 이어지면 옆 날짜 칸까지 끌면 돼요.</div>`;
+  if (trip && !events.size && canWrite && !drag) html += `<div class="empty-hint">${t("emptyHint")}</div>`;
   board.innerHTML = html;
   board.querySelectorAll(".ev").forEach((el) => {
     const e = events.get(el.dataset.id); if (!e) return;
-    el.querySelector(".n").textContent = e.title || "(제목 없음)";
+    el.querySelector(".n").textContent = e.title || t("untitled");
     el.querySelector(".p").textContent = e.place;
     el.title = `${spanLabel(e)} ${e.title}${e.place ? " @ " + e.place : ""}`;
   });
-  if (outside) setStatus(`여행 기간 밖에 있는 일정 ${outside}개가 숨겨져 있어요. 여행 설정에서 돌아오는 날을 늦추세요.`, true);
+  if (outside) setStatus(t("outside", outside), true);
 }
 // ---------- 시간 간격 (확대) : 이 기기에만 기억 ----------
 let hourPx = 48;
@@ -938,7 +1132,7 @@ function stamp(data, prev) {
 // 시작 날짜는 여행 기간 안, 종료 날짜는 돌아온 다음날(밤 비행기 도착)까지 고를 수 있어요
 function fillDaySelect(sel, val, extra) {
   const n = info.days + (extra ? 1 : 0);
-  sel.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}">${i < info.days ? dayLabel(i) : (() => { const d = dayDate(i); return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]}) · 돌아온 다음날`; })()}</option>`).join("");
+  sel.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}">${i < info.days ? dayLabel(i) : (() => { const d = dayDate(i); return `${t("mdw", d, wd(d.getDay()))} · ${t("dayAfterReturn")}`; })()}</option>`).join("");
   sel.value = String(clamp(val, 0, n - 1));
 }
 let edStartDay = 0;
@@ -946,7 +1140,7 @@ function openEditor(id, preset) {
   editingId = id;
   const e = id ? events.get(id) : { title: "", place: "", memo: "", cat: "see", ...preset };
   if (!e) return;
-  $("edTitle").textContent = id ? (canWrite ? "일정 수정" : "일정 보기") : "일정 추가";
+  $("edTitle").textContent = id ? (canWrite ? t("edEdit") : t("edView")) : t("edAdd");
   $("fTitle").value = e.title || ""; $("fPlace").value = e.place || ""; $("fMemo").value = e.memo || "";
   const day = e.day || 0, endDay = day + Math.floor(e.end / 1440);
   fillDaySelect($("fDay"), day, false); edStartDay = Number($("fDay").value);
@@ -954,11 +1148,11 @@ function openEditor(id, preset) {
   $("fStart").value = hhmm(e.start); $("fEnd").value = hhmm(e.end % 1440);
   const r = document.querySelector(`input[name="cat"][value="${catOf(e.cat)}"]`); if (r) r.checked = true;
   const who = [];
-  if (id && e.createdByName) who.push(`추가: ${e.createdByName}`);
-  if (id && e.updatedByName && e.updatedBy !== e.createdBy) who.push(`마지막 수정: ${e.updatedByName}`);
+  if (id && e.createdByName) who.push(t("addedBy", e.createdByName));
+  if (id && e.updatedByName && e.updatedBy !== e.createdBy) who.push(t("editedBy", e.updatedByName));
   $("fWho").textContent = who.join(" · "); show("fWho", who.length > 0);
   setFErr("");
-  const del = $("fDelete"); del.hidden = !id || !canWrite; del.classList.remove("armed"); del.textContent = "삭제";
+  const del = $("fDelete"); del.hidden = !id || !canWrite; del.classList.remove("armed"); del.textContent = t("delete");
   show("fSave", canWrite);
   $("evForm").querySelectorAll("input,select,textarea").forEach((el) => (el.disabled = !canWrite));
   show("editor");
@@ -978,7 +1172,7 @@ $("fEnd").addEventListener("change", () => {
   const sd = Number($("fDay").value), ed = Number($("fEndDay").value);
   if (st != null && et != null && ed === sd && et <= st && sd + 1 <= info.days) {
     $("fEndDay").value = String(sd + 1);
-    setFErr("종료가 시작보다 이른 시간이라 종료 날짜를 다음날로 맞췄어요.", true);
+    setFErr(t("autoNextDay"), true);
   }
 });
 const closeEditor = () => { show("editor", false); editingId = null; };
@@ -990,32 +1184,32 @@ $("evForm").addEventListener("submit", async (e) => {
   const title = $("fTitle").value.trim();
   const day = Number($("fDay").value), endDay = Number($("fEndDay").value);
   const start = parseTime($("fStart").value), endT = parseTime($("fEnd").value);
-  if (!title) { setFErr("제목을 입력하세요."); $("fTitle").focus(); return; }
-  if (start == null || endT == null) { setFErr("시작·종료 시간을 입력하세요."); return; }
+  if (!title) { setFErr(t("needTitle")); $("fTitle").focus(); return; }
+  if (start == null || endT == null) { setFErr(t("needTimes")); return; }
   const end = (endDay - day) * 1440 + endT;
-  if (end <= start) { setFErr("종료가 시작보다 늦어야 해요. 다음날 끝나는 일정이면 종료 날짜를 다음날로 고르세요."); return; }
-  if (end - start > MAX_LEN) { setFErr("일정 하나는 최대 14일까지 만들 수 있어요."); return; }
+  if (end <= start) { setFErr(t("endBeforeStart")); return; }
+  if (end - start > MAX_LEN) { setFErr(t("tooLong")); return; }
   const cat = (document.querySelector('input[name="cat"]:checked') || {}).value || "etc";
   const prev = editingId ? events.get(editingId) : null;
   const data = stamp({ title, place: $("fPlace").value.trim(), memo: $("fMemo").value.trim(), cat, day, start, end }, prev);
   const id = editingId || randomId(12);
   const wasNew = !editingId;
   events.set(id, data); closeEditor(); renderTrip();
-  if (await saveEvent(id, data)) toast(wasNew ? "일정을 추가했어요" : "저장했어요");
+  if (await saveEvent(id, data)) toast(wasNew ? t("added") : t("saved"));
 });
 $("fDelete").onclick = async () => {
   const btn = $("fDelete");
-  if (!btn.classList.contains("armed")) { btn.classList.add("armed"); btn.textContent = "한 번 더 누르면 삭제"; return; }
+  if (!btn.classList.contains("armed")) { btn.classList.add("armed"); btn.textContent = t("deleteConfirm"); return; }
   const id = editingId; closeEditor();
   events.delete(id); renderTrip();
-  if (await removeEvent(id)) toast("삭제했어요");
+  if (await removeEvent(id)) toast(t("deleted"));
 };
 
 // ---------- settings ----------
 $("settingsBtn").onclick = () => {
   $("sTitle").value = info.title; $("sStart").value = info.start; $("sEnd").value = iso(dayDate(info.days - 1)); $("sErr").textContent = "";
   updateLen();
-  for (const [id, label] of [["sClear", "일정 모두 삭제"], ["sDeleteTrip", "여행 삭제"]]) { const b = $(id); b.classList.remove("armed"); b.textContent = label; }
+  for (const [id, label] of [["sClear", t("clearAll")], ["sDeleteTrip", t("deleteTrip")]]) { const b = $(id); b.classList.remove("armed"); b.textContent = label; }
   show("sDeleteTrip", isOwner());
   show("settings");
 };
@@ -1032,8 +1226,8 @@ function updateLen() {
   const len = $("sLen");
   len.classList.remove("err");
   if (!(n >= 1)) { len.textContent = ""; return; }
-  len.textContent = n === 1 ? "당일치기" : `${n - 1}박 ${n}일`;
-  if (n > 14) { len.textContent += " · 최대 14일까지 만들 수 있어요"; len.classList.add("err"); }
+  len.textContent = t("tripLen", n);
+  if (n > 14) { len.textContent += t("max14"); len.classList.add("err"); }
 }
 // 출발일을 옮기면 여행 길이를 유지한 채 돌아오는 날도 함께 옮겨요
 let prevStart = "";
@@ -1050,28 +1244,28 @@ $("sStart").addEventListener("change", () => {
 $("sEnd").addEventListener("input", updateLen);
 $("setForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!DATE_RE.test($("sStart").value)) { $("sErr").textContent = "출발일을 선택하세요."; return; }
-  if (!DATE_RE.test($("sEnd").value)) { $("sErr").textContent = "돌아오는 날을 선택하세요."; return; }
+  if (!DATE_RE.test($("sStart").value)) { $("sErr").textContent = t("needDepart"); return; }
+  if (!DATE_RE.test($("sEnd").value)) { $("sErr").textContent = t("needReturn"); return; }
   const days = daysBetween($("sStart").value, $("sEnd").value);
-  if (days < 1) { $("sErr").textContent = "돌아오는 날은 출발일과 같거나 그 뒤여야 해요."; return; }
-  if (days > 14) { $("sErr").textContent = "여행은 최대 14일까지 만들 수 있어요."; return; }
-  const next = { title: $("sTitle").value.trim().slice(0, 60) || "새 여행", start: $("sStart").value, days };
+  if (days < 1) { $("sErr").textContent = t("returnBefore"); return; }
+  if (days > 14) { $("sErr").textContent = t("tripMax"); return; }
+  const next = { title: $("sTitle").value.trim().slice(0, 60) || t("newTrip"), start: $("sStart").value, days };
   show("settings", false);
-  try { await F.updateDoc(tripRef(), { ...next, updatedAt: Date.now() }); toast("여행 설정을 저장했어요"); }
+  try { await F.updateDoc(tripRef(), { ...next, updatedAt: Date.now() }); toast(t("settingsSaved")); }
   catch (ex) { writeFailed(ex); }
 });
 async function deleteAllEvents() { for (const id of [...events.keys()]) await F.deleteDoc(evRef(id)); }
 $("sClear").onclick = async () => {
   const c = $("sClear");
-  if (!c.classList.contains("armed")) { c.classList.add("armed"); c.textContent = `${events.size}개 모두 삭제할까요? 한 번 더 누르세요`; return; }
+  if (!c.classList.contains("armed")) { c.classList.add("armed"); c.textContent = t("clearConfirm", events.size); return; }
   show("settings", false);
-  try { await deleteAllEvents(); toast("모든 일정을 삭제했어요"); } catch (ex) { writeFailed(ex); }
+  try { await deleteAllEvents(); toast(t("cleared")); } catch (ex) { writeFailed(ex); }
 };
 $("sDeleteTrip").onclick = async () => {
   const c = $("sDeleteTrip");
-  if (!c.classList.contains("armed")) { c.classList.add("armed"); c.textContent = "함께하는 사람 모두에게서 삭제돼요. 한 번 더 누르세요"; return; }
+  if (!c.classList.contains("armed")) { c.classList.add("armed"); c.textContent = t("deleteTripConfirm"); return; }
   show("settings", false);
-  try { stopSubs(); await deleteAllEvents(); await F.deleteDoc(tripRef()); toast("여행을 삭제했어요"); location.hash = ""; }
+  try { stopSubs(); await deleteAllEvents(); await F.deleteDoc(tripRef()); toast(t("tripDeleted")); location.hash = ""; }
   catch (ex) { writeFailed(ex); route(); }
 };
 
@@ -1084,27 +1278,27 @@ async function removeEvent(id) {
 }
 function writeFailed(ex) {
   console.error(ex);
-  if (ex && ex.code === "permission-denied") toast("저장 권한이 없어요. 로그인 상태를 확인하고 새로고침해 보세요.");
-  else toast("저장하지 못했어요. 인터넷 연결을 확인하고 다시 해보세요.");
+  if (ex && ex.code === "permission-denied") toast(t("noPermission"));
+  else toast(t("saveFail"));
   return false;
 }
 
 // ---------- share: link & text ----------
-$("shareBtn").onclick = () => copyText(location.href, "링크를 복사했어요. 받은 사람이 로그인하면 함께 편집할 수 있어요", "여행 링크");
+$("shareBtn").onclick = () => copyText(location.href, t("linkCopied"), t("linkTitle"));
 function asText(days) {
   const lines = [`[${info.title}] ${rangeText(info.start, info.days)}`];
   for (const d of days) {
     const items = dayItems(d);
     lines.push("", dayLabel(d));
-    if (!items.length) lines.push("  (일정 없음)");
+    if (!items.length) lines.push(`  (${t("noEvents")})`);
     items.forEach(({ e, cont, label }) => {
-      lines.push(`  ${label}  [${catInfo(e.cat).label}] ${e.title}${e.place ? "  @ " + e.place : ""}`);
+      lines.push(`  ${label}  [${catLabel(catOf(e.cat))}] ${e.title}${e.place ? "  @ " + e.place : ""}`);
       if (e.memo && !cont) lines.push(`      ${e.memo.replace(/\n/g, " ")}`);
     });
   }
   return lines.join("\n");
 }
-$("copyBtn").onclick = () => copyText(asText([...Array(info.days).keys()]), "일정을 텍스트로 복사했어요. 카톡이나 메모에 붙여넣으세요", "텍스트로 복사");
+$("copyBtn").onclick = () => copyText(asText([...Array(info.days).keys()]), t("textCopied"), t("textTitle"));
 
 // ---------- export: PNG / PDF ----------
 const libs = {};
@@ -1114,7 +1308,7 @@ function loadScript(src) {
 const canShareFiles = (() => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] }); } catch { return false; } })();
 $("exportBtn").onclick = () => {
   const sel = $("xRange");
-  sel.innerHTML = `<option value="all">전체 일정 (${info.days}일)</option>` + Array.from({ length: info.days }, (_, i) => `<option value="${i}">${dayLabel(i)}</option>`).join("");
+  sel.innerHTML = `<option value="all">${t("allRange", info.days)}</option>` + Array.from({ length: info.days }, (_, i) => `<option value="${i}">${dayLabel(i)}</option>`).join("");
   $("xMsg").textContent = ""; $("xMsg").classList.remove("ok");
   show("xShare", canShareFiles);
   syncExportMode();
@@ -1126,9 +1320,7 @@ $("xRange").addEventListener("change", preparePreview);
 function syncExportMode() {
   const week = $("xWeek").checked;
   show("xRangeField", !week);
-  $("xSub").textContent = week
-    ? "일요일부터 토요일까지 한 주를 시간표 그대로 휴대폰 화면에 맞춘 이미지로 만들어요. 여행이 여러 주에 걸치면 주마다 한 장씩 만들어요."
-    : "날짜별로 시간, 일정, 장소, 메모를 정리한 표로 만들어요.";
+  $("xSub").textContent = week ? t("subWeek") : t("subList");
 }
 document.querySelectorAll('input[name="xfmt"]').forEach((r) => r.addEventListener("change", () => { syncExportMode(); preparePreview(); }));
 
@@ -1158,8 +1350,9 @@ function segmentsByDay() {
   }
   return map;
 }
-function buildWeekImages() {
-  const stage = $("xpStage"); stage.textContent = "";
+// 미리보기를 연달아 만들 때 서로 지우지 않도록, 만들 때마다 작업 상자를 따로 써요
+function newStageBox() { const box = document.createElement("div"); $("xpStage").append(box); return box; }
+function buildWeekImages(box) {
   const segs = segmentsByDay();
   const roots = [];
   const weeks = tripWeeks();
@@ -1176,9 +1369,9 @@ function buildWeekImages() {
     const title = document.createElement("div"); title.className = "xw-title"; title.textContent = info.title;
     const sub = document.createElement("div"); sub.className = "xw-sub";
     const a = cols[0].date, b = cols[6].date;
-    sub.textContent = `${a.getFullYear()}.${a.getMonth() + 1}.${a.getDate()}(일) – ${b.getMonth() + 1}.${b.getDate()}(토)` + (weeks.length > 1 ? ` · ${wi + 1}/${weeks.length}주` : "");
+    sub.textContent = t("weekRange", a, b) + (weeks.length > 1 ? ` · ${t("weekOf", wi + 1, weeks.length)}` : "");
     const legend = document.createElement("div"); legend.className = "xw-legend";
-    for (const c of CATS) { const sp = document.createElement("span"); const i = document.createElement("i"); i.style.background = c.fg; sp.append(i, c.label); legend.append(sp); }
+    for (const c of CATS) { const sp = document.createElement("span"); const i = document.createElement("i"); i.style.background = c.fg; sp.append(i, catLabel(c.id)); legend.append(sp); }
     const grid = document.createElement("div"); grid.className = "xw-grid";
     const rail = document.createElement("div"); rail.className = "xw-rail";
     const rh = document.createElement("div"); rh.className = "xw-head";
@@ -1189,10 +1382,10 @@ function buildWeekImages() {
       const inTrip = c.idx >= 0 && c.idx < info.days;
       const col = document.createElement("div"); col.className = "xw-col" + (inTrip ? "" : " off");
       const head = document.createElement("div"); head.className = "xw-head" + (ci === 0 ? " sun" : ci === 6 ? " sat" : "");
-      const hb = document.createElement("b"); hb.textContent = WD[ci];
+      const hb = document.createElement("b"); hb.textContent = wd(ci);
       const hs = document.createElement("small"); hs.textContent = `${c.date.getMonth() + 1}/${c.date.getDate()}`;
       head.append(hb, hs);
-      if (inTrip) { const hn = document.createElement("small"); hn.className = "xw-n"; hn.textContent = `${c.idx + 1}일차`; head.append(hn); }
+      if (inTrip) { const hn = document.createElement("small"); hn.className = "xw-n"; hn.textContent = t("dayN", c.idx + 1); head.append(hn); }
       const body = document.createElement("div"); body.className = "xw-body"; body.style.height = bodyH + "px";
       for (let h = 1; h < hours; h++) { const ln = document.createElement("div"); ln.className = "xw-hour"; ln.style.top = h * HH + "px"; body.append(ln); }
       const list = (segs.get(c.idx) || []).map((x) => ({ ...x }));
@@ -1206,38 +1399,37 @@ function buildWeekImages() {
         const el = document.createElement("div"); el.className = "xw-ev" + (hpx < 24 ? " one" : "");
         Object.assign(el.style, { top: top + "px", height: hpx + "px", left: `calc(${x._lane * w}% + 1px)`, width: `calc(${w}% - 2px)`, background: ci2.bg, borderLeftColor: ci2.fg });
         if (!x.first) el.style.borderLeftStyle = "dashed";
-        if (hpx >= 24) { const t = document.createElement("div"); t.className = "t"; t.style.color = ci2.fg; t.textContent = x.first ? hhmm(x.start) : (x.end >= 1440 ? "종일" : `~${hhmm(x.end)}`); el.append(t); }
-        const n = document.createElement("div"); n.className = "n"; n.textContent = x.title || "(제목 없음)"; el.append(n);
+        if (hpx >= 24) { const tm = document.createElement("div"); tm.className = "t"; tm.style.color = ci2.fg; tm.textContent = x.first ? hhmm(x.start) : (x.end >= 1440 ? t("allDay") : `~${hhmm(x.end)}`); el.append(tm); }
+        const n = document.createElement("div"); n.className = "n"; n.textContent = x.title || t("untitled"); el.append(n);
         body.append(el);
       }
       col.append(head, body); grid.append(col);
     });
-    const foot = document.createElement("div"); foot.className = "xw-foot"; foot.textContent = `여행 일정표 · ${iso(new Date())} 기준`;
+    const foot = document.createElement("div"); foot.className = "xw-foot"; foot.textContent = t("foot", iso(new Date()));
     root.append(title, sub, legend, grid, foot);
-    stage.append(root); roots.push(root);
+    box.append(root); roots.push(root);
   });
   return roots;
 }
 
-function buildExport(days) {
-  const stage = $("xpStage"); stage.textContent = "";
+function buildExport(days, box) {
   const root = document.createElement("div"); root.className = "xp";
   const sections = [];
   for (const d of days) {
     const sec = document.createElement("section"); sec.className = "xp-day";
-    const t = document.createElement("div"); t.className = "xp-trip"; t.textContent = `${info.title} · ${rangeText(info.start, info.days)}`;
+    const tl = document.createElement("div"); tl.className = "xp-trip"; tl.textContent = `${info.title} · ${rangeText(info.start, info.days)}`;
     const h = document.createElement("div"); h.className = "xp-h"; h.textContent = dayLabel(d);
-    sec.append(t, h);
+    sec.append(tl, h);
     const items = dayItems(d);
-    if (!items.length) { const n = document.createElement("div"); n.className = "xp-none"; n.textContent = "일정 없음"; sec.append(n); }
+    if (!items.length) { const n = document.createElement("div"); n.className = "xp-none"; n.textContent = t("noEvents"); sec.append(n); }
     for (const { e, cont, label } of items) {
       const row = document.createElement("div"); row.className = "xp-row" + (cont ? " cont" : "");
       const time = document.createElement("div"); time.className = "xp-time"; time.textContent = label;
       const main = document.createElement("div");
       const ci = catInfo(e.cat);
       const title = document.createElement("div"); title.className = "xp-title";
-      const pill = document.createElement("span"); pill.className = "xp-cat"; pill.style.color = ci.fg; pill.style.background = ci.bg; pill.textContent = ci.label;
-      title.append(pill, e.title || "(제목 없음)");
+      const pill = document.createElement("span"); pill.className = "xp-cat"; pill.style.color = ci.fg; pill.style.background = ci.bg; pill.textContent = catLabel(ci.id);
+      title.append(pill, e.title || t("untitled"));
       main.append(title);
       if (e.place) { const p = document.createElement("div"); p.className = "xp-place"; p.textContent = e.place; main.append(p); }
       if (e.memo && !cont) { const m = document.createElement("div"); m.className = "xp-memo"; m.textContent = e.memo; main.append(m); }
@@ -1245,9 +1437,9 @@ function buildExport(days) {
     }
     root.append(sec); sections.push(sec);
   }
-  const foot = document.createElement("div"); foot.className = "xp-foot"; foot.textContent = `여행 일정표 · ${iso(new Date())} 기준`;
+  const foot = document.createElement("div"); foot.className = "xp-foot"; foot.textContent = t("foot", iso(new Date()));
   root.append(foot);
-  stage.append(root);
+  box.append(root);
   return { root, sections };
 }
 async function makeFiles() {
@@ -1255,24 +1447,26 @@ async function makeFiles() {
   const fmt = document.querySelector('input[name="xfmt"]:checked').value;
   if (fmt === "week") {
     try { await document.fonts.ready; } catch {}
-    const safeW = (info.title || "여행").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || "여행";
+    const safeW = (info.title || t("fileTrip")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileTrip");
+    const box = newStageBox();
     try {
-      const roots = buildWeekImages(), files = [], previews = [];
+      const roots = buildWeekImages(box), files = [], previews = [];
       for (let i = 0; i < roots.length; i++) {
         const canvas = await window.html2canvas(roots[i], { scale: 2, backgroundColor: "#ffffff", logging: false });
         const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
-        files.push(new File([blob], `${safeW}-주간시간표${roots.length > 1 ? `-${i + 1}주` : ""}.png`, { type: "image/png" }));
-        previews.push({ src: URL.createObjectURL(blob), cap: roots.length > 1 ? `${i + 1}/${roots.length}주` : "" });
+        files.push(new File([blob], `${safeW}-${t("fileWeek")}${roots.length > 1 ? t("fileWeekN", i + 1) : ""}.png`, { type: "image/png" }));
+        previews.push({ src: URL.createObjectURL(blob), cap: roots.length > 1 ? t("weekOf", i + 1, roots.length) : "" });
       }
       return { files, previews };
-    } finally { $("xpStage").textContent = ""; }
+    } finally { box.remove(); }
   }
   const range = $("xRange").value;
   const days = range === "all" ? [...Array(info.days).keys()] : [Number(range)];
-  const safe = (info.title || "여행").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || "여행";
-  const suffix = range === "all" ? "전체일정" : `${Number(range) + 1}일차`;
+  const safe = (info.title || t("fileTrip")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileTrip");
+  const suffix = range === "all" ? t("fileAll") : t("fileDay", Number(range) + 1);
   try { await document.fonts.ready; } catch {}
-  const { root, sections } = buildExport(days);
+  const box = newStageBox();
+  const { root, sections } = buildExport(days, box);
   const snap = (el) => window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
   try {
     if (fmt === "png") {
@@ -1297,9 +1491,9 @@ async function makeFiles() {
         previews.push({ src: jpg, cap: "" });
       }
     }
-    previews.forEach((p, i) => { p.cap = `${i + 1}쪽 / ${previews.length}쪽`; });
+    previews.forEach((p, i) => { p.cap = t("page", i + 1, previews.length); });
     return { files: [new File([pdf.output("blob")], `${safe}-${suffix}.pdf`, { type: "application/pdf" })], previews };
-  } finally { $("xpStage").textContent = ""; }
+  } finally { box.remove(); }
 }
 // ---------- 미리보기: 형식·범위를 고르면 먼저 만들어서 보여주고, 공유·저장은 만든 파일을 바로 써요 ----------
 // (아이폰은 버튼을 누른 직후에만 공유창을 열어 줘서, 미리 만들어 두면 공유가 바로 떠요)
@@ -1311,7 +1505,7 @@ function clearPreview() {
 async function preparePreview() {
   const token = ++xToken;
   clearPreview();
-  const box = $("xPrev"); box.innerHTML = '<span class="wait">미리보기를 만드는 중…</span>';
+  const box = $("xPrev"); box.innerHTML = `<span class="wait">${t("previewMaking")}</span>`;
   const msg = $("xMsg"); msg.classList.remove("ok"); msg.textContent = "";
   $("xSave").disabled = $("xShare").disabled = true;
   try {
@@ -1321,19 +1515,19 @@ async function preparePreview() {
     box.textContent = "";
     for (const p of made.previews) {
       const fig = document.createElement("figure");
-      const img = document.createElement("img"); img.src = p.src; img.alt = "미리보기";
+      const img = document.createElement("img"); img.src = p.src; img.alt = t("preview");
       fig.append(img);
       if (p.cap) { const c = document.createElement("figcaption"); c.textContent = p.cap; fig.append(c); }
       box.append(fig);
     }
     const kb = Math.round(made.files.reduce((n, f) => n + f.size, 0) / 1024);
     msg.classList.add("ok");
-    msg.textContent = `${made.files.length > 1 ? `파일 ${made.files.length}개` : made.files[0].name} · ${kb >= 1024 ? (kb / 1024).toFixed(1) + "MB" : kb + "KB"}`;
+    msg.textContent = `${made.files.length > 1 ? t("nFiles", made.files.length) : made.files[0].name} · ${kb >= 1024 ? (kb / 1024).toFixed(1) + "MB" : kb + "KB"}`;
   } catch (ex) {
     if (token !== xToken) return;
     console.error(ex);
-    box.innerHTML = '<span class="wait">미리보기를 만들지 못했어요.</span>';
-    msg.textContent = "인터넷 연결을 확인하고 형식을 다시 골라 보세요.";
+    box.innerHTML = `<span class="wait">${t("previewFail")}</span>`;
+    msg.textContent = t("previewFailHint");
   } finally { if (token === xToken) $("xSave").disabled = $("xShare").disabled = false; }
 }
 async function runExport(share) {
@@ -1343,7 +1537,7 @@ async function runExport(share) {
   try {
     const files = made.files;
     if (share && navigator.canShare?.({ files })) {
-      try { await navigator.share({ files, title: info.title }); msg.classList.add("ok"); msg.textContent = "공유했어요."; }
+      try { await navigator.share({ files, title: info.title }); msg.classList.add("ok"); msg.textContent = t("shared"); }
       catch (ex) { if (ex.name !== "AbortError") throw ex; msg.textContent = ""; }
     } else {
       for (const file of files) {
@@ -1353,20 +1547,28 @@ async function runExport(share) {
         await new Promise((r) => setTimeout(r, 300));
       }
       if (xCache !== made) return; // 저장하는 사이 형식을 바꿨으면 새 미리보기 안내를 덮어쓰지 않아요
-      msg.classList.add("ok"); msg.textContent = files.length > 1 ? `파일 ${files.length}개를 저장했어요.` : `${files[0].name} 파일을 저장했어요.`;
+      msg.classList.add("ok"); msg.textContent = files.length > 1 ? t("savedFiles", files.length) : t("savedFile", files[0].name);
     }
   } catch (ex) {
     console.error(ex);
-    msg.textContent = share ? "공유하지 못했어요. ‘파일로 저장’으로 받은 뒤 보내 보세요." : "저장하지 못했어요. 다시 해보세요.";
+    msg.textContent = share ? t("shareFail") : t("saveFileFail");
   }
 }
 $("xSave").onclick = () => runExport(false);
 $("xShare").onclick = () => runExport(true);
 
+// ---------- 언어 전환 ----------
+$("langBtn").onclick = () => {
+  lang = lang === "ko" ? "en" : "ko";
+  try { localStorage.setItem("trip.lang", lang); } catch {}
+  applyStatic(); renderCats(); renderAccount();
+  route(); // 열린 창을 닫고 지금 화면을 새 언어로 다시 그려요
+};
+
 // ---------- start ----------
 A.onAuthStateChanged(auth, (user) => {
   me = user;
-  myName = user ? (user.displayName || pendingName || (user.email || "").split("@")[0] || "이름 없음") : "";
+  myName = user ? (user.displayName || pendingName || (user.email || "").split("@")[0] || t("noName")) : "";
   renderAccount();
   route();
 });
