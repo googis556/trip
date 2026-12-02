@@ -68,6 +68,13 @@ service cloud.firestore {
         && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
         && validName(request.resource.data.members[request.auth.uid]);
 
+      // 나가기: 남이 만든 여행에 참여한 편집자가 자기 자신만 목록에서 빼기 (만든 사람은 삭제를 써요)
+      allow update: if isMember(resource.data) && request.auth.uid != resource.data.ownerId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberIds', 'updatedAt'])
+        && request.resource.data.memberIds.toSet() == resource.data.memberIds.toSet().difference([request.auth.uid].toSet())
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
+        && !(request.auth.uid in request.resource.data.members);
+
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
 
       match /events/{eventId} {

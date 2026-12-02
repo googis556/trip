@@ -82,7 +82,15 @@ a { color: inherit; }
 .intro p { margin: 0; color: var(--muted); line-height: 1.6; }
 .intro .actions { margin-top: 4px; }
 .trips { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.trip-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; text-decoration: none; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trip-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.trip-card > a { display: flex; flex-direction: column; gap: 4px; padding: 14px 46px 14px 16px; text-decoration: none; color: inherit; border-radius: 12px; min-width: 0; }
+.kebab { position: absolute; top: 8px; right: 6px; width: 34px; height: 34px; border: 0; background: transparent; border-radius: 8px; color: var(--muted); font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.kebab:hover, .kebab[aria-expanded="true"] { background: var(--line-soft); color: var(--ink); }
+.card-menu { position: absolute; top: 44px; right: 8px; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; display: flex; flex-direction: column; min-width: 200px; }
+.card-menu button { text-align: left; border: 0; background: transparent; padding: 10px 12px; border-radius: 7px; font-size: 13.5px; }
+.card-menu button:hover, .card-menu button:focus-visible { background: var(--line-soft); }
+.card-menu .danger { color: var(--danger); }
+.btn.danger-solid { background: var(--danger); color: var(--surface); border-color: var(--danger); }
 .trip-card:hover { border-color: var(--accent); }
 .trip-card b { font-size: 15px; overflow-wrap: anywhere; }
 .trip-card .dates { margin: 0; }
@@ -281,7 +289,11 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   <div id="homeIn" hidden>
     <div class="home-head">
       <h1 data-i18n="myTrips">내 여행</h1>
-      <button class="btn primary" id="newTripBtn" type="button" data-i18n="newTripBtn">+ 새 여행 만들기</button>
+      <div class="actions">
+        <button class="btn" id="importBtn" type="button" data-i18n="importBtn">여행 파일 열기</button>
+        <button class="btn primary" id="newTripBtn" type="button" data-i18n="newTripBtn">+ 새 여행 만들기</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
     </div>
     <div class="trips" id="tripList" style="margin-top:14px"></div>
     <p class="err" id="homeErr"></p>
@@ -433,6 +445,15 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   </form>
 </div>
 
+<!-- 확인 창 -->
+<div class="scrim" id="confirmSheet" hidden>
+  <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody">
+    <h3 id="cfTitle"></h3>
+    <p class="sub" id="cfBody"></p>
+    <div class="sheet-foot"><div class="spacer"></div><button class="btn" id="cfCancel" type="button" data-i18n="cancel">취소</button><button class="btn primary" id="cfOk" type="button"></button></div>
+  </div>
+</div>
+
 <!-- 복사 대체 -->
 <div class="scrim" id="copySheet" hidden>
   <div class="sheet">
@@ -542,6 +563,15 @@ const I18N = {
     page: (i, n) => `${i}쪽 / ${n}쪽`, previewMaking: "미리보기를 만드는 중…", previewFail: "미리보기를 만들지 못했어요.", previewFailHint: "인터넷 연결을 확인하고 형식을 다시 골라 보세요.",
     nFiles: (n) => `파일 ${n}개`, shared: "공유했어요.", savedFiles: (n) => `파일 ${n}개를 저장했어요.`, savedFile: (f) => `${f} 파일을 저장했어요.`,
     shareFail: "공유하지 못했어요. ‘파일로 저장’으로 받은 뒤 보내 보세요.", saveFileFail: "저장하지 못했어요. 다시 해보세요.",
+    // 여행 파일 · 카드 메뉴
+    importBtn: "여행 파일 열기", moreActions: "더보기", menuShare: "공유 (여행 파일 보내기)", menuLeave: "내 목록에서 빼기",
+    delTripQ: (n) => `‘${n}’ 여행을 삭제할까요?`, delTripBody: "함께하는 사람 모두에게서 사라지고 되돌릴 수 없어요.",
+    leaveQ: (n) => `‘${n}’을(를) 내 목록에서 뺄까요?`, leaveBody: "여행은 그대로 남아 있어서 다른 사람들은 계속 볼 수 있어요. 링크로 다시 들어오면 다시 참여돼요.",
+    leave: "빼기", left: "내 목록에서 뺐어요", leaveFail: "목록에서 빼지 못했어요. 잠시 후 다시 해보세요.", deleteFail: "여행을 삭제하지 못했어요. 다시 해보세요.",
+    fileMaking: "여행 파일을 만드는 중…", fileShared: "여행 파일을 보냈어요",
+    fileSaved: (f) => `${f} 파일을 저장했어요. 받는 사람에게 보내 주세요`, fileFail: "여행 파일을 만들지 못했어요. 다시 해보세요.",
+    importing: "여행 파일을 불러오는 중…", imported: (n) => `‘${n}’ 여행을 내 여행으로 가져왔어요`,
+    importBad: "여행 파일이 아니거나 내용이 망가졌어요. 이 앱에서 공유한 .json 파일을 골라 주세요.", importFail: "여행을 가져오지 못했어요. 잠시 후 다시 해보세요.",
   },
   en: {
     langBtn: "한국어", htmlLang: "en",
@@ -626,6 +656,14 @@ const I18N = {
     page: (i, n) => `Page ${i} of ${n}`, previewMaking: "Making the preview…", previewFail: "Couldn't make the preview.", previewFailHint: "Check your internet connection and pick the format again.",
     nFiles: (n) => `${n} files`, shared: "Shared.", savedFiles: (n) => `Saved ${n} files.`, savedFile: (f) => `Saved ${f}.`,
     shareFail: "Couldn't share. Save the file first, then send it.", saveFileFail: "Couldn't save. Try again.",
+    importBtn: "Open trip file", moreActions: "More actions", menuShare: "Share (send trip file)", menuLeave: "Remove from my trips",
+    delTripQ: (n) => `Delete “${n}”?`, delTripBody: "It disappears for everyone on the trip and can't be undone.",
+    leaveQ: (n) => `Remove “${n}” from your trips?`, leaveBody: "The trip stays for everyone else. Opening its link again adds it back.",
+    leave: "Remove", left: "Removed from your trips", leaveFail: "Couldn't remove it. Try again in a moment.", deleteFail: "Couldn't delete the trip. Try again.",
+    fileMaking: "Making the trip file…", fileShared: "Trip file shared",
+    fileSaved: (f) => `Saved ${f}. Send it to the other person.`, fileFail: "Couldn't make the trip file. Try again.",
+    importing: "Opening the trip file…", imported: (n) => `“${n}” added to your trips`,
+    importBad: "That isn't a trip file, or it's damaged. Choose a .json file shared from this app.", importFail: "Couldn't import the trip. Try again in a moment.",
   },
 };
 let lang = "ko";
@@ -876,16 +914,142 @@ function openHome() {
     }
     for (const r of rows) {
       const tr = readTrip(r);
-      const a = document.createElement("a"); a.className = "trip-card"; a.href = "#" + r.id;
+      const card = document.createElement("div"); card.className = "trip-card";
+      const a = document.createElement("a"); a.href = "#" + r.id;
       const b = document.createElement("b"); b.textContent = tr.title;
       const d = document.createElement("div"); d.className = "dates"; d.textContent = rangeText(tr.start, tr.days);
       const m = document.createElement("small"); const n = (r.memberIds || []).length; m.textContent = t("editors", n);
       a.append(b, d, m);
       if (r.ownerId === me.uid) { const p = document.createElement("span"); p.className = "pill"; p.textContent = t("mine"); a.append(p); }
-      list.append(a);
+      const k = document.createElement("button"); k.type = "button"; k.className = "kebab"; k.textContent = "⋮";
+      k.setAttribute("aria-label", t("moreActions")); k.setAttribute("aria-haspopup", "menu"); k.setAttribute("aria-expanded", "false");
+      k.onclick = (ev) => { ev.stopPropagation(); openCardMenu(card, k, r); };
+      card.append(a, k);
+      list.append(card);
     }
   }, (err) => { console.error(err); $("homeErr").textContent = t("listFail"); }));
 }
+// ---------- 내 여행 카드 메뉴 (⋮) ----------
+function closeCardMenus() {
+  document.querySelectorAll(".card-menu").forEach((m) => m.remove());
+  document.querySelectorAll('.kebab[aria-expanded="true"]').forEach((k) => k.setAttribute("aria-expanded", "false"));
+}
+document.addEventListener("click", (e) => { if (!e.target.closest(".card-menu")) closeCardMenus(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCardMenus(); });
+function openCardMenu(card, kebab, r) {
+  const wasOpen = kebab.getAttribute("aria-expanded") === "true";
+  closeCardMenus();
+  if (wasOpen) return;
+  const owner = r.ownerId === me.uid;
+  const menu = document.createElement("div"); menu.className = "card-menu"; menu.setAttribute("role", "menu");
+  const item = (label, fn, danger) => {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = label;
+    if (danger) b.className = "danger";
+    b.onclick = (ev) => { ev.stopPropagation(); closeCardMenus(); fn(); };
+    menu.append(b); return b;
+  };
+  item(t("menuShare"), () => shareTripFile(r));
+  if (owner) item(t("deleteTrip"), () => deleteTripFromHome(r), true);
+  else item(t("menuLeave"), () => leaveTripFromHome(r), true);
+  card.append(menu); kebab.setAttribute("aria-expanded", "true");
+  menu.querySelector("button").focus();
+}
+
+// ---------- 확인 창 (한 번 더 물어보기) ----------
+let cfResolve = null;
+function confirmBox({ title, body, ok, danger }) {
+  if (cfResolve) cfResolve(false);
+  $("cfTitle").textContent = title; $("cfBody").textContent = body;
+  const okBtn = $("cfOk"); okBtn.textContent = ok; okBtn.className = "btn " + (danger ? "danger-solid" : "primary");
+  show("confirmSheet");
+  setTimeout(() => $("cfCancel").focus(), 30);
+  return new Promise((res) => { cfResolve = (v) => { cfResolve = null; show("confirmSheet", false); res(v); }; });
+}
+$("cfOk").onclick = () => cfResolve && cfResolve(true);
+$("cfCancel").onclick = () => cfResolve && cfResolve(false);
+$("confirmSheet").addEventListener("pointerdown", (e) => { if (e.target === $("confirmSheet") && cfResolve) cfResolve(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && cfResolve) cfResolve(false); });
+
+// ---------- 여행 파일 보내기: 일정 전체를 .json 파일로 만들어 공유/저장 ----------
+// 받은 사람이 "여행 파일 열기"로 고르면 그 사람 소유의 새 여행(복사본)이 돼요
+const TRIP_FILE_KIND = "kimchiplan-trip";
+async function shareTripFile(r) {
+  toast(t("fileMaking"));
+  let file;
+  try {
+    const tr = readTrip(r);
+    const snap = await F.getDocs(F.collection(fs, "trips", r.id, "events"));
+    const evs = snap.docs.map((d) => { const e = clampEv(d.data()); return { title: e.title, place: e.place, memo: e.memo, cat: e.cat, day: e.day, start: e.start, end: e.end }; })
+      .sort((a, b) => a.day - b.day || a.start - b.start);
+    const data = { kind: TRIP_FILE_KIND, version: 1, exportedAt: new Date().toISOString(), trip: tr, events: evs };
+    const safe = (tr.title || t("fileTrip")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileTrip");
+    file = new File([JSON.stringify(data, null, 2)], `${safe}.json`, { type: "application/json" });
+  } catch (ex) { console.error(ex); toast(t("fileFail")); return; }
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: file.name }); toast(t("fileShared")); return; }
+    catch (ex) { if (ex.name === "AbortError") return; console.warn(ex); } // 공유창이 안 뜨면 파일로 저장해요
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a"); a.href = url; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast(t("fileSaved", file.name));
+}
+
+// ---------- 여행 파일 열기: 받은 파일을 내 새 여행으로 복사 ----------
+$("importBtn").onclick = () => { if (!me) return openAuth("login"); $("importFile").value = ""; $("importFile").click(); };
+$("importFile").addEventListener("change", async () => {
+  const f = $("importFile").files[0]; if (!f || !me) return;
+  let data;
+  try {
+    if (f.size > 2 * 1024 * 1024) throw new Error("too big");
+    data = JSON.parse(await f.text());
+    if (!data || data.kind !== TRIP_FILE_KIND || !data.trip || !Array.isArray(data.events)) throw new Error("not a trip file");
+  } catch (ex) { console.warn(ex); toast(t("importBad")); return; }
+  toast(t("importing"));
+  $("importBtn").disabled = true;
+  try {
+    const tr = readTrip(data.trip);
+    const id = randomId();
+    await F.setDoc(tripRef(id), {
+      title: tr.title, start: tr.start, days: tr.days,
+      ownerId: me.uid, members: { [me.uid]: myName }, memberIds: [me.uid],
+      createdAt: Date.now(), updatedAt: Date.now(),
+    });
+    const evs = data.events.slice(0, 1000).map((e) => clampEv({ ...e, createdBy: me.uid, createdByName: myName, updatedBy: me.uid, updatedByName: myName }))
+      .filter((e) => e.day < tr.days);
+    for (let i = 0; i < evs.length; i += 400) {
+      const batch = F.writeBatch(fs);
+      for (const e of evs.slice(i, i + 400)) batch.set(F.doc(fs, "trips", id, "events", randomId(12)), { ...e, updatedAt: Date.now() });
+      await batch.commit();
+    }
+    toast(t("imported", tr.title));
+    location.hash = id;
+  } catch (ex) { console.error(ex); toast(t("importFail")); }
+  finally { $("importBtn").disabled = false; }
+});
+
+// ---------- 내 목록에서 빼기 (남이 만든 여행) ----------
+async function leaveTripFromHome(r) {
+  const tr = readTrip(r);
+  if (!await confirmBox({ title: t("leaveQ", tr.title), body: t("leaveBody"), ok: t("leave"), danger: true })) return;
+  try {
+    await F.updateDoc(tripRef(r.id), { memberIds: F.arrayRemove(me.uid), [`members.${me.uid}`]: F.deleteField(), updatedAt: Date.now() });
+    toast(t("left"));
+  } catch (ex) { console.error(ex); toast(t("leaveFail")); }
+}
+
+// ---------- 여행 삭제 (내가 만든 여행) ----------
+async function deleteTripFromHome(r) {
+  const tr = readTrip(r);
+  if (!await confirmBox({ title: t("delTripQ", tr.title), body: t("delTripBody"), ok: t("deleteTrip"), danger: true })) return;
+  try {
+    const snap = await F.getDocs(F.collection(fs, "trips", r.id, "events"));
+    for (const d of snap.docs) await F.deleteDoc(d.ref);
+    await F.deleteDoc(tripRef(r.id));
+    toast(t("tripDeleted"));
+  } catch (ex) { console.error(ex); toast(t("deleteFail")); }
+}
+
 $("newTripBtn").onclick = async () => {
   if (!me) return openAuth("login");
   const id = randomId();
@@ -1264,9 +1428,8 @@ $("sClear").onclick = async () => {
   try { await deleteAllEvents(); toast(t("cleared")); } catch (ex) { writeFailed(ex); }
 };
 $("sDeleteTrip").onclick = async () => {
-  const c = $("sDeleteTrip");
-  if (!c.classList.contains("armed")) { c.classList.add("armed"); c.textContent = t("deleteTripConfirm"); return; }
   show("settings", false);
+  if (!await confirmBox({ title: t("delTripQ", info.title), body: t("delTripBody"), ok: t("deleteTrip"), danger: true })) return;
   try { stopSubs(); await deleteAllEvents(); await F.deleteDoc(tripRef()); toast(t("tripDeleted")); location.hash = ""; }
   catch (ex) { writeFailed(ex); route(); }
 };
