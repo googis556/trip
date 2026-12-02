@@ -264,6 +264,33 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xw-ev.one .n { white-space: nowrap; overflow: hidden; font-size: 9px; }
 .xw-foot { font-size: 9.5px; color: #8a9aa1; margin-top: 8px; }
 
+/* 휴대폰·태블릿(터치): 입력칸 글자를 16px로 — 아이폰 사파리가 입력칸을 누를 때 화면을 자동 확대하지 않게 */
+@media (pointer: coarse), (max-width: 700px) {
+  input, select, textarea { font-size: 16px; }
+}
+/* 휴대폰: 페이지 전체가 스크롤되고, 시간표는 화면 높이를 꽉 채워요. 조금 내리면 시간표가 화면에 딱 맞게 자리 잡아요 */
+@media (max-width: 700px) {
+  html, body { height: auto; }
+  body { display: block; }
+  .trip { display: block; }
+  .board-wrap {
+    height: calc(100vh - 12px - env(safe-area-inset-top, 0px));
+    height: calc(100dvh - 12px - env(safe-area-inset-top, 0px));
+    margin-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+  .top { padding-block: 10px 8px; gap: 8px; }
+  .members { margin-top: 2px; }
+  /* 버튼은 한 줄로, 넘치면 옆으로 밀어서 */
+  .top .actions { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .top .actions::-webkit-scrollbar { display: none; }
+  .top .actions .btn { padding: 6px 10px; font-size: 13px; flex: none; }
+  .notes { gap: 4px 10px; padding-block: 0 8px; }
+  .legend { display: none; }
+  .zoom > span { display: none; }
+  .zoom .seg { flex-wrap: nowrap; gap: 4px; }
+  .zoom .seg span { padding: 3px 8px; font-size: 11.5px; }
+  .status { flex: 1 1 100%; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 @media (max-width: 560px) {
   h2.trip-title { font-size: 19px; }
   .row { grid-template-columns: 1fr 1fr; }
@@ -349,7 +376,9 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
     </div>
     <div class="notes gutter">
       <div class="legend" id="legend"></div>
-      <div class="zoom"><span data-i18n="zoomLabel">시간 간격</span><div class="seg" id="zoomSeg">
+      <div class="zoom"><span data-i18n="zoomLabel">시간 간격</span><div class="seg" id="zoomSeg" role="radiogroup" aria-label="시간 간격" data-i18n-aria="zoomLabel">
+        <label><input type="radio" name="zoom" value="24" id="zoom24"><span data-i18n="zoomNarrower">아주 좁게</span></label>
+        <label><input type="radio" name="zoom" value="34" id="zoom34"><span data-i18n="zoomNarrow">좁게</span></label>
         <label><input type="radio" name="zoom" value="48" id="zoom48"><span data-i18n="zoomNormal">보통</span></label>
         <label><input type="radio" name="zoom" value="80" id="zoom80"><span data-i18n="zoomWide">넓게</span></label>
         <label><input type="radio" name="zoom" value="120" id="zoom120"><span data-i18n="zoomWider">아주 넓게</span></label>
@@ -524,7 +553,7 @@ const I18N = {
     loading: "불러오는 중…",
     addBtn: "+ 일정 추가", exportBtn: "이미지·PDF", shareBtn: "링크 복사", copyBtn: "텍스트 복사", settingsBtn: "여행 설정",
     guestBanner: "보기 전용이에요. 로그인하면 이 여행을 함께 편집할 수 있어요.",
-    zoomLabel: "시간 간격", zoomNormal: "보통", zoomWide: "넓게", zoomWider: "아주 넓게",
+    zoomLabel: "시간 간격", zoomNarrower: "아주 좁게", zoomNarrow: "좁게", zoomNormal: "보통", zoomWide: "넓게", zoomWider: "아주 넓게",
     nameLabel: "이름 (개인 이름 또는 단체 이름)", namePh: "예: 김민지, OO교회 청년부",
     email: "이메일", password: "비밀번호", forgot: "비밀번호를 잊었어요",
     close: "닫기", cancel: "취소", save: "저장", delete: "삭제",
@@ -628,7 +657,7 @@ const I18N = {
     loading: "Loading…",
     addBtn: "+ Add event", exportBtn: "Image · PDF", shareBtn: "Copy link", copyBtn: "Copy text", settingsBtn: "Trip settings",
     guestBanner: "View only. Log in to edit this trip together.",
-    zoomLabel: "Time scale", zoomNormal: "Normal", zoomWide: "Wide", zoomWider: "Wider",
+    zoomLabel: "Time scale", zoomNarrower: "Tightest", zoomNarrow: "Tight", zoomNormal: "Normal", zoomWide: "Wide", zoomWider: "Wider",
     nameLabel: "Name (person or group)", namePh: "e.g. Jamie, Hiking Club",
     email: "Email", password: "Password", forgot: "Forgot password?",
     close: "Close", cancel: "Cancel", save: "Save", delete: "Delete",
@@ -1260,7 +1289,9 @@ function renderTrip() {
 }
 // ---------- 시간 간격 (확대) : 이 기기에만 기억 ----------
 let hourPx = 48;
-try { const z = Number(localStorage.getItem("trip.hourPx")); if ([48, 80, 120].includes(z)) hourPx = z; } catch {}
+// 처음 기본값: 휴대폰은 "좁게"(한 화면에 10시간 넘게), PC는 "보통". 직접 고르면 그 값을 기억해요
+if (window.matchMedia("(max-width: 700px)").matches) hourPx = 34;
+try { const z = Number(localStorage.getItem("trip.hourPx")); if ([24, 34, 48, 80, 120].includes(z)) hourPx = z; } catch {}
 wrap.style.setProperty("--hour", hourPx + "px");
 $("zoom" + hourPx).checked = true;
 $("zoomSeg").addEventListener("change", (e) => {
@@ -1269,13 +1300,29 @@ $("zoomSeg").addEventListener("change", (e) => {
   hourPx = next; wrap.style.setProperty("--hour", hourPx + "px");
   try { localStorage.setItem("trip.hourPx", String(hourPx)); } catch {}
   renderTrip();
-  wrap.scrollTop = (topMin / 60) * hourPx;
+  progScroll = true; wrap.scrollTop = (topMin / 60) * hourPx; setTimeout(() => { progScroll = false; }, 100);
 });
+let progScroll = false; // 앱이 직접 스크롤을 옮길 때는 아래 "자리 잡기"를 하지 않아요
 function scrollToMorning() {
   const first = [...events.values()].reduce((m, e) => Math.min(m, e.start), 540);
   const hourPx = (board.querySelector(".hours")?.getBoundingClientRect().height || 0) / 24;
+  progScroll = true;
   wrap.scrollTop = Math.max(0, (Math.min(first, 480) / 60) * hourPx - 8);
+  setTimeout(() => { progScroll = false; }, 100);
 }
+// 휴대폰: 시간표 안에서 아래로 넘기기 시작하면, 페이지도 시간표가 화면을 꽉 채우는 자리로 함께 내려가요
+const phoneLayout = window.matchMedia("(max-width: 700px)");
+let lastWrapTop = 0, snapping = false;
+wrap.addEventListener("scroll", () => {
+  const down = wrap.scrollTop > lastWrapTop; lastWrapTop = wrap.scrollTop;
+  if (!phoneLayout.matches || progScroll || snapping || drag || !down) return;
+  const off = wrap.getBoundingClientRect().top - 6;
+  if (off > 8) {
+    snapping = true;
+    window.scrollTo({ top: window.scrollY + off, behavior: "smooth" });
+    setTimeout(() => { snapping = false; }, 600);
+  }
+}, { passive: true });
 
 // ---------- pointer interactions ----------
 // 드래그 계산은 "여행 첫날 0시부터 몇 분"(절대 분)으로 해서 날짜 칸을 넘나들 수 있어요
