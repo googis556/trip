@@ -18,7 +18,7 @@ service cloud.firestore {
     function validInfo(d) {
       return d.title is string && d.title.size() > 0 && d.title.size() <= 60
         && d.start is string && d.start.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && d.days is int && d.days >= 1 && d.days <= 14;
+        && d.days is int && d.days >= 1 && d.days <= 60;
     }
 
     function validEvent(d) {
@@ -28,10 +28,10 @@ service cloud.firestore {
         && d.place is string && d.place.size() <= 120
         && d.memo is string && d.memo.size() <= 500
         && d.cat in ['move', 'see', 'eat', 'stay', 'shop', 'etc']
-        && d.day is int && d.day >= 0 && d.day < 14
-        // start: 그날 0시부터 분, end: 같은 기준이라 자정을 넘으면 1440보다 커요 (최대 14일)
+        && d.day is int && d.day >= 0 && d.day < 60
+        // start: 그날 0시부터 분, end: 같은 기준이라 자정을 넘으면 1440보다 커요 (최대 60일)
         && d.start is int && d.end is int && d.start >= 0 && d.start < 1440
-        && d.end > d.start && d.end - d.start <= 20160
+        && d.end > d.start && d.end - d.start <= 86400
         && d.createdByName is string && d.createdByName.size() <= 40
         && d.updatedByName is string && d.updatedByName.size() <= 40
         && d.updatedBy == request.auth.uid;

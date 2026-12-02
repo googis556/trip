@@ -470,6 +470,7 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 <script type="module">
 import { firebaseConfig } from "./firebase-config.js";
 
+const MAX_DAYS = 60; // 여행 최대 기간 (일). 바꾸면 firestore.rules의 60과 86400도 같이 바꿔요
 // ---------- 언어 (한국어 / English) ----------
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const I18N = {
@@ -544,11 +545,11 @@ const I18N = {
     edEdit: "일정 수정", edView: "일정 보기", edAdd: "일정 추가", addedBy: (n) => `추가: ${n}`, editedBy: (n) => `마지막 수정: ${n}`,
     autoNextDay: "종료가 시작보다 이른 시간이라 종료 날짜를 다음날로 맞췄어요.",
     needTitle: "제목을 입력하세요.", needTimes: "시작·종료 시간을 입력하세요.",
-    endBeforeStart: "종료가 시작보다 늦어야 해요. 다음날 끝나는 일정이면 종료 날짜를 다음날로 고르세요.", tooLong: "일정 하나는 최대 14일까지 만들 수 있어요.",
+    endBeforeStart: "종료가 시작보다 늦어야 해요. 다음날 끝나는 일정이면 종료 날짜를 다음날로 고르세요.", tooLong: `일정 하나는 최대 ${MAX_DAYS}일까지 만들 수 있어요.`,
     added: "일정을 추가했어요", saved: "저장했어요", deleteConfirm: "한 번 더 누르면 삭제", deleted: "삭제했어요",
     // 여행 설정
-    max14: " · 최대 14일까지 만들 수 있어요", needDepart: "출발일을 선택하세요.", needReturn: "돌아오는 날을 선택하세요.",
-    returnBefore: "돌아오는 날은 출발일과 같거나 그 뒤여야 해요.", tripMax: "여행은 최대 14일까지 만들 수 있어요.", settingsSaved: "여행 설정을 저장했어요",
+    max14: ` · 최대 ${MAX_DAYS}일까지 만들 수 있어요`, needDepart: "출발일을 선택하세요.", needReturn: "돌아오는 날을 선택하세요.",
+    returnBefore: "돌아오는 날은 출발일과 같거나 그 뒤여야 해요.", tripMax: `여행은 최대 ${MAX_DAYS}일까지 만들 수 있어요.`, settingsSaved: "여행 설정을 저장했어요",
     clearConfirm: (n) => `${n}개 모두 삭제할까요? 한 번 더 누르세요`, cleared: "모든 일정을 삭제했어요",
     deleteTripConfirm: "함께하는 사람 모두에게서 삭제돼요. 한 번 더 누르세요", tripDeleted: "여행을 삭제했어요",
     noPermission: "저장 권한이 없어요. 로그인 상태를 확인하고 새로고침해 보세요.", saveFail: "저장하지 못했어요. 인터넷 연결을 확인하고 다시 해보세요.",
@@ -639,10 +640,10 @@ const I18N = {
     edEdit: "Edit event", edView: "Event", edAdd: "Add event", addedBy: (n) => `Added by ${n}`, editedBy: (n) => `Last edited by ${n}`,
     autoNextDay: "The end time was earlier than the start, so the end date moved to the next day.",
     needTitle: "Enter a title.", needTimes: "Enter the start and end times.",
-    endBeforeStart: "The end must be after the start. If it ends the next day, pick the next day as the end date.", tooLong: "An event can be up to 14 days long.",
+    endBeforeStart: "The end must be after the start. If it ends the next day, pick the next day as the end date.", tooLong: `An event can be up to ${MAX_DAYS} days long.`,
     added: "Event added", saved: "Saved", deleteConfirm: "Tap again to delete", deleted: "Deleted",
-    max14: " · trips can be up to 14 days", needDepart: "Choose a departure date.", needReturn: "Choose a return date.",
-    returnBefore: "The return date must be on or after the departure date.", tripMax: "Trips can be up to 14 days.", settingsSaved: "Trip settings saved",
+    max14: ` · trips can be up to ${MAX_DAYS} days`, needDepart: "Choose a departure date.", needReturn: "Choose a return date.",
+    returnBefore: "The return date must be on or after the departure date.", tripMax: `Trips can be up to ${MAX_DAYS} days.`, settingsSaved: "Trip settings saved",
     clearConfirm: (n) => `Delete all ${n}? Tap again to confirm`, cleared: "All events deleted",
     deleteTripConfirm: "This deletes it for everyone. Tap again to confirm", tripDeleted: "Trip deleted",
     noPermission: "You don't have permission to save. Check that you're logged in and refresh.", saveFail: "Couldn't save. Check your internet connection and try again.",
@@ -690,7 +691,7 @@ const CATS = [
 ];
 const SNAP = 15;
 const MIN_EV_PX = 20; // 일정 칸의 최소 높이 (한 줄)
-const MAX_LEN = 14 * 1440; // 일정 하나의 최대 길이 (분): 여행 최대 기간과 같은 14일
+const MAX_LEN = MAX_DAYS * 1440; // 일정 하나의 최대 길이 (분): 여행 최대 기간과 같아요
 // 종료 시각 표시: 자정을 넘으면 "다음날 03:00"
 // 종료 시각 표시: 같은 날 "12:00", 다음날 "다음날 03:00", 이틀 이상 뒤면 실제 날짜 "11/29(일) 12:00"
 function endLabel(end, day = 0) {
@@ -798,7 +799,7 @@ function readTrip(d) {
   return {
     title: str(d.title || t("newTrip"), 60),
     start: /^\d{4}-\d{2}-\d{2}$/.test(d.start) ? d.start : iso(new Date()),
-    days: Math.max(1, Math.min(14, Math.floor(Number(d.days) || 3))),
+    days: Math.max(1, Math.min(MAX_DAYS, Math.floor(Number(d.days) || 3))),
   };
 }
 
@@ -1393,7 +1394,7 @@ function updateLen() {
   len.classList.remove("err");
   if (!(n >= 1)) { len.textContent = ""; return; }
   len.textContent = t("tripLen", n);
-  if (n > 14) { len.textContent += t("max14"); len.classList.add("err"); }
+  if (n > MAX_DAYS) { len.textContent += t("max14"); len.classList.add("err"); }
 }
 // 출발일을 옮기면 여행 길이를 유지한 채 돌아오는 날도 함께 옮겨요
 let prevStart = "";
@@ -1414,7 +1415,7 @@ $("setForm").addEventListener("submit", async (e) => {
   if (!DATE_RE.test($("sEnd").value)) { $("sErr").textContent = t("needReturn"); return; }
   const days = daysBetween($("sStart").value, $("sEnd").value);
   if (days < 1) { $("sErr").textContent = t("returnBefore"); return; }
-  if (days > 14) { $("sErr").textContent = t("tripMax"); return; }
+  if (days > MAX_DAYS) { $("sErr").textContent = t("tripMax"); return; }
   const next = { title: $("sTitle").value.trim().slice(0, 60) || t("newTrip"), start: $("sStart").value, days };
   show("settings", false);
   try { await F.updateDoc(tripRef(), { ...next, updatedAt: Date.now() }); toast(t("settingsSaved")); }
