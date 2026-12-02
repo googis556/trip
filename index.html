@@ -125,14 +125,19 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .board-wrap { flex: 1; min-height: 0; margin-left: max(16px, env(safe-area-inset-left, 0px)); margin-right: max(16px, env(safe-area-inset-right, 0px)); margin-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: auto; position: relative; }
 .board { display: flex; min-width: 100%; width: max-content; position: relative; }
 .rail { position: sticky; left: 0; z-index: 3; background: var(--surface); width: 52px; flex: none; border-right: 1px solid var(--line); }
-.head { position: sticky; top: 0; z-index: 2; height: 52px; background: var(--surface); border-bottom: 1px solid var(--line-strong); display: flex; flex-direction: column; justify-content: center; padding: 0 10px; }
+.head { position: sticky; top: 0; z-index: 2; height: 52px; background: var(--surface); border-bottom: 1px solid var(--line-strong); display: flex; flex-direction: column; justify-content: center; padding: 0 10px; overflow: hidden; white-space: nowrap; }
 .rail .head { z-index: 4; }
-.head b { font-size: 13px; font-weight: 700; }
-.head small { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.head b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.board-wrap.narrow-cols .head { padding: 0 4px; }
+.board-wrap.narrow-cols .head b { font-size: 11.5px; }
+.board-wrap.narrow-cols .head small { font-size: 10px; }
+.head small { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
 .head.weekend small { color: var(--c-shop); }
 .hours { position: relative; height: calc(var(--hour) * 24); }
 .hours span { position: absolute; right: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
-.col { flex: 1 0 clamp(150px, 22vw, 220px); border-right: 1px solid var(--line); }
+.col { flex: 1 0 clamp(150px, 22vw, 220px); border-right: 1px solid var(--line); min-width: 0; }
+/* 손가락으로 날짜 폭을 바꾼 뒤에는 그 폭 그대로 (빈자리를 채우려고 늘어나지 않아요) */
+.board-wrap.colw-set .col { flex: 0 0 var(--colw); }
 .col:last-child { border-right: 0; }
 .body { position: relative; height: calc(var(--hour) * 24); background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line-soft) 1px, transparent 1px); background-size: 100% var(--hour), 100% calc(var(--hour) / 2); background-position: 0 0, 0 calc(var(--hour) / 2); touch-action: pan-x pan-y; }
 .editable .body { cursor: crosshair; }
@@ -1319,6 +1324,51 @@ function scrollToMorning() {
   wrap.scrollTop = Math.max(0, (Math.min(first, 480) / 60) * hourPx - 8);
   setTimeout(() => { progScroll = false; }, 100);
 }
+// ---------- 날짜 칸 폭: 두 손가락 벌리기/오므리기 (PC는 트랙패드 확대·축소, Ctrl+휠) ----------
+// 손가락 사이에 있던 날짜가 그 자리에 머물도록 가로 스크롤도 함께 맞춰요. 고른 폭은 이 기기에 기억해요
+const COLW_MIN = 40, COLW_MAX = 480;
+const railW = () => board.querySelector(".rail")?.offsetWidth || 52;
+const colWidth = () => board.querySelector(".col")?.getBoundingClientRect().width || 150;
+let colW = 0; // 사용자가 고른 날짜 칸 폭 (0이면 기본)
+function setColW(w, anchorX) {
+  w = clamp(Math.round(w), COLW_MIN, COLW_MAX); colW = w;
+  const r = wrap.getBoundingClientRect();
+  const x = anchorX == null ? r.width / 2 : anchorX - r.left;           // 화면 안의 기준점
+  const dayPos = (wrap.scrollLeft + x - railW()) / colWidth();          // 기준점에 있던 날짜 위치 (몇 번째 칸)
+  wrap.style.setProperty("--colw", w + "px");
+  wrap.classList.add("colw-set");
+  wrap.classList.toggle("narrow-cols", w < 90);
+  wrap.scrollLeft = Math.max(0, dayPos * w + railW() - x);
+}
+try { const w = Number(localStorage.getItem("trip.colw")); if (w >= COLW_MIN && w <= COLW_MAX) { colW = w; wrap.style.setProperty("--colw", w + "px"); wrap.classList.add("colw-set"); wrap.classList.toggle("narrow-cols", w < 90); } } catch {}
+const saveColW = () => { if (!colW) return; try { localStorage.setItem("trip.colw", String(colW)); } catch {} };
+let pinch = null;
+wrap.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 2) return;
+  const [a, b] = e.touches;
+  pinch = { d0: Math.max(30, Math.abs(a.clientX - b.clientX)), w0: colW || colWidth() };
+  drag = null; // 한 손가락으로 시작한 탭/끌기는 취소
+}, { passive: true });
+wrap.addEventListener("touchmove", (e) => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault(); // 화면 전체 확대 대신 날짜 폭만 바꿔요
+  const [a, b] = e.touches;
+  const d = Math.max(30, Math.abs(a.clientX - b.clientX));
+  setColW(pinch.w0 * (d / pinch.d0), (a.clientX + b.clientX) / 2);
+}, { passive: false });
+wrap.addEventListener("touchend", (e) => { if (pinch && e.touches.length < 2) { pinch = null; saveColW(); } });
+wrap.addEventListener("touchcancel", () => { if (pinch) { pinch = null; saveColW(); } });
+// 아이폰 사파리의 화면 확대 제스처는 시간표 위에서만 막아요
+["gesturestart", "gesturechange"].forEach((n) => wrap.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
+// PC: 트랙패드 두 손가락 확대·축소(브라우저가 Ctrl+휠로 보내요) 또는 Ctrl+마우스 휠
+let wheelSaveTimer;
+wrap.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  setColW((colW || colWidth()) * Math.exp(-e.deltaY * 0.003), e.clientX); // 휠 한 칸에 약 1.35배
+  clearTimeout(wheelSaveTimer); wheelSaveTimer = setTimeout(saveColW, 300);
+}, { passive: false });
+
 // 휴대폰: 시간표 안에서 아래로 넘기기 시작하면, 페이지도 시간표가 화면을 꽉 채우는 자리로 함께 내려가요
 const phoneLayout = window.matchMedia("(max-width: 700px)");
 let lastWrapTop = 0, snapping = false;
