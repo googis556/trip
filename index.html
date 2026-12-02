@@ -143,6 +143,27 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .ev .n { font-weight: 700; overflow-wrap: anywhere; }
 .ev .p { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .ev .grip { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; }
+/* 일정 사진: 칸이 넉넉하면 작은 사진, 좁으면 아이콘 + 장수. 누르면 크게 */
+.ev-phs { display: flex; gap: 3px; margin-top: 4px; overflow: hidden; }
+.ev-ph { flex: none; object-fit: cover; border-radius: 4px; cursor: zoom-in; background: var(--surface); }
+.ev.has-icon { padding-right: 36px; }
+.ev-phicon { position: absolute; right: 3px; top: 3px; border: 0; background: var(--surface); color: var(--ev); border-radius: 5px; padding: 2px 4px; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 2px; cursor: zoom-in; line-height: 1; }
+.ev.tiny .ev-phicon { top: 50%; transform: translateY(-50%); padding: 1px 3px; }
+.ev-phicon svg { width: 12px; height: 12px; }
+.photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-thumb { position: relative; width: 72px; height: 72px; }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; cursor: zoom-in; display: block; }
+.photo-thumb .rm { position: absolute; top: -7px; right: -7px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--surface); background: var(--ink); color: var(--bg); font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; }
+.photo-add { width: 72px; height: 72px; border: 1px dashed var(--line-strong); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; text-align: center; background: var(--bg); padding: 4px; }
+.photo-add:hover { border-color: var(--accent); color: var(--accent); }
+.lightbox { position: fixed; inset: 0; z-index: 40; background: rgba(8, 14, 17, .9); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); }
+.lightbox img { max-width: 100%; max-height: calc(100% - 48px); object-fit: contain; border-radius: 6px; background: #ffffff; }
+.lb-btn { position: absolute; border: 0; background: rgba(255,255,255,.14); color: #ffffff; width: 44px; height: 44px; border-radius: 50%; font-size: 26px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.lb-btn:hover { background: rgba(255,255,255,.26); }
+.lb-close { top: max(14px, env(safe-area-inset-top, 0px)); right: 14px; }
+.lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+.lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+.lb-cap { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom, 0px)); text-align: center; color: #e6eef0; font-size: 13px; padding: 0 64px; }
 /* 칸이 낮은 일정: 한 줄로 (시간 + 제목), 더 낮으면 제목만 */
 .ev.short { display: flex; align-items: center; gap: 5px; padding: 0 6px; white-space: nowrap; }
 .ev.short .t { flex: none; }
@@ -389,6 +410,10 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
     </div>
     <label class="field"><span data-i18n="place">장소</span><input id="fPlace" maxlength="120" placeholder="주소나 장소 이름" data-i18n-ph="placePh" autocomplete="off"></label>
     <label class="field"><span data-i18n="memo">메모</span><textarea id="fMemo" maxlength="500" placeholder="예약번호, 준비물 등" data-i18n-ph="memoPh"></textarea></label>
+    <div class="field"><span data-i18n="photos">사진</span>
+      <div class="photos" id="fPhotos"></div>
+      <input type="file" id="fPhotoInput" accept="image/*" multiple hidden>
+    </div>
     <p class="who" id="fWho"></p>
     <p class="err" id="fErr"></p>
     <div class="sheet-foot">
@@ -465,6 +490,13 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 </div>
 
 <div id="xpStage" aria-hidden="true"></div>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lbCap">
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="닫기" data-i18n-aria="close">×</button>
+  <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="이전" data-i18n-aria="prev">‹</button>
+  <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="다음" data-i18n-aria="next">›</button>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
@@ -573,6 +605,9 @@ const I18N = {
     fileSaved: (f) => `${f} 파일을 저장했어요. 받는 사람에게 보내 주세요`, fileFail: "여행 파일을 만들지 못했어요. 다시 해보세요.",
     importing: "여행 파일을 불러오는 중…", imported: (n) => `‘${n}’ 여행을 내 여행으로 가져왔어요`,
     importBad: "여행 파일이 아니거나 내용이 망가졌어요. 이 앱에서 공유한 .json 파일을 골라 주세요.", importFail: "여행을 가져오지 못했어요. 잠시 후 다시 해보세요.",
+    photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
+    photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoBad: "이 사진은 열 수 없어요. JPG나 PNG 사진을 골라 주세요.",
+    photoSaving: "사진을 올리는 중…", photoLoadFail: "사진을 불러오지 못했어요.", photoUploadFail: "사진을 올리지 못했어요. 인터넷 연결을 확인하고 다시 해보세요.",
   },
   en: {
     langBtn: "한국어", htmlLang: "en",
@@ -665,6 +700,9 @@ const I18N = {
     fileSaved: (f) => `Saved ${f}. Send it to the other person.`, fileFail: "Couldn't make the trip file. Try again.",
     importing: "Opening the trip file…", imported: (n) => `“${n}” added to your trips`,
     importBad: "That isn't a trip file, or it's damaged. Choose a .json file shared from this app.", importFail: "Couldn't import the trip. Try again in a moment.",
+    photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
+    photoMax: "An event can have up to 4 photos.", photoBad: "This photo can't be opened. Choose a JPG or PNG photo.",
+    photoSaving: "Uploading photos…", photoLoadFail: "Couldn't load the photo.", photoUploadFail: "Couldn't upload the photos. Check your internet connection and try again.",
   },
 };
 let lang = "ko";
@@ -739,7 +777,15 @@ const clampEv = (e) => ({
   end: (() => { const st = Math.max(0, Math.min(1425, Math.round(Number(e.start) || 0))); return Math.max(st + 5, Math.min(st + MAX_LEN, Math.round(Number(e.end) || st + 60))); })(),
   createdBy: str(e.createdBy, 128), createdByName: str(e.createdByName, 40),
   updatedBy: str(e.updatedBy, 128), updatedByName: str(e.updatedByName, 40),
+  photos: cleanPhotos(e.photos),
 });
+// 일정 문서에는 사진의 작은 미리보기(thumb)만 넣고, 큰 사진은 trips/<여행>/photos/<id> 문서에 따로 저장해요
+const MAX_PHOTOS = 4;
+function cleanPhotos(list) {
+  if (!Array.isArray(list)) return [];
+  return list.slice(0, MAX_PHOTOS).filter((p) => p && /^[a-z0-9]{8,40}$/.test(p.id) && typeof p.thumb === "string" && p.thumb.startsWith("data:image/"))
+    .map((p) => ({ id: p.id, thumb: p.thumb, w: Math.round(Number(p.w) || 0), h: Math.round(Number(p.h) || 0) }));
+}
 let toastTimer;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2600); }
 function setStatus(msg, warn) { const s = $("status"); s.textContent = msg; s.classList.toggle("warn", !!warn); }
@@ -1046,6 +1092,8 @@ async function deleteTripFromHome(r) {
   try {
     const snap = await F.getDocs(F.collection(fs, "trips", r.id, "events"));
     for (const d of snap.docs) await F.deleteDoc(d.ref);
+    const ph = await F.getDocs(F.collection(fs, "trips", r.id, "photos"));
+    for (const d of ph.docs) await F.deleteDoc(d.ref);
     await F.deleteDoc(tripRef(r.id));
     toast(t("tripDeleted"));
   } catch (ex) { console.error(ex); toast(t("deleteFail")); }
@@ -1170,7 +1218,13 @@ function renderTrip() {
       const w = 100 / e._lanes, dur = e.end - e.start, px = (dur / 60) * hourPx - 2;
       const cls = ["ev", "cat-" + e.cat, px < 44 ? "short" : "", px < 22 ? "tiny" : "", e.first ? "" : "cont", drag && drag.id === e.id && drag.moved ? "dragging" : ""].join(" ");
       const label = e.first ? spanLabel(e.full) : (e.end >= 1440 ? t("contAllDay") : t("cont", hhmm(e.end)));
-      return `<div class="${cls}" data-id="${e.id}" tabindex="0" role="button" style="top:calc(var(--hour) * ${e.start / 60});height:${Math.max(px, Math.min(MIN_EV_PX, ((e._next - e.start) / 60) * hourPx - 2))}px;left:calc(${e._lane * w}% + 3px);width:calc(${w}% - 6px)"><div class="t">${label}</div><div class="n"></div><div class="p"></div>${canWrite && e.last ? '<div class="grip" data-grip="1"></div>' : ""}</div>`;
+      // 사진: 첫 조각에만. 칸 높이가 넉넉하면 작은 사진 줄, 좁으면 아이콘 + 장수
+      const nPh = e.first ? (e.photos || []).length : 0;
+      const phMode = !nPh ? "" : px >= 86 ? "strip" : "icon";
+      const phSize = Math.round(clamp(px - 58, 28, 64));
+      const phHtml = phMode === "strip" ? `<div class="ev-phs" data-sz="${phSize}"></div>`
+        : phMode === "icon" ? `<button type="button" class="ev-phicon" data-ev="${e.id}" aria-label="${t("photoCount", nPh)}">${PHOTO_ICON}<span>${nPh}</span></button>` : "";
+      return `<div class="${cls}${phMode === "icon" ? " has-icon" : ""}" data-id="${e.id}" tabindex="0" role="button" style="top:calc(var(--hour) * ${e.start / 60});height:${Math.max(px, Math.min(MIN_EV_PX, ((e._next - e.start) / 60) * hourPx - 2))}px;left:calc(${e._lane * w}% + 3px);width:calc(${w}% - 6px)"><div class="t">${label}</div><div class="n"></div><div class="p"></div>${phHtml}${canWrite && e.last ? '<div class="grip" data-grip="1"></div>' : ""}</div>`;
     }).join("");
     let ghost = "";
     if (drag && drag.mode === "create") {
@@ -1190,6 +1244,15 @@ function renderTrip() {
     el.querySelector(".n").textContent = e.title || t("untitled");
     el.querySelector(".p").textContent = e.place;
     el.title = `${spanLabel(e)} ${e.title}${e.place ? " @ " + e.place : ""}`;
+    const strip = el.querySelector(".ev-phs");
+    if (strip) {
+      const sz = Number(strip.dataset.sz) || 40;
+      e.photos.forEach((p, i) => {
+        const img = document.createElement("img"); img.className = "ev-ph"; img.src = p.thumb; img.alt = "";
+        img.dataset.ev = el.dataset.id; img.dataset.i = String(i); img.style.width = img.style.height = sz + "px";
+        strip.append(img);
+      });
+    }
   });
   if (outside) setStatus(t("outside", outside), true);
 }
@@ -1220,8 +1283,16 @@ const snapM = (m) => Math.round(m / SNAP) * SNAP;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const bodyAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest(".body"); };
 
+// 일정 칸 안의 사진이나 사진 아이콘을 누르면 크게 보기 (일정 열기·끌기 대신)
+board.addEventListener("click", (e) => {
+  const ph = e.target.closest(".ev-ph, .ev-phicon"); if (!ph) return;
+  e.stopPropagation();
+  const ev = events.get(ph.dataset.ev); if (!ev || !ev.photos.length) return;
+  openLightbox(ev.photos, Number(ph.dataset.i || 0), ev.title);
+});
 board.addEventListener("pointerdown", (e) => {
   if (e.button !== 0 || !trip) return;
+  if (e.target.closest(".ev-ph, .ev-phicon")) return;
   const evEl = e.target.closest(".ev");
   const body = e.target.closest(".body");
   if (!body) return;
@@ -1318,6 +1389,8 @@ function openEditor(id, preset) {
   if (id && e.createdByName) who.push(t("addedBy", e.createdByName));
   if (id && e.updatedByName && e.updatedBy !== e.createdBy) who.push(t("editedBy", e.updatedByName));
   $("fWho").textContent = who.join(" · "); show("fWho", who.length > 0);
+  edPhotos = (e.photos || []).map((p) => ({ ...p })); edRemoved = [];
+  renderEdPhotos();
   setFErr("");
   const del = $("fDelete"); del.hidden = !id || !canWrite; del.classList.remove("armed"); del.textContent = t("delete");
   show("fSave", canWrite);
@@ -1327,6 +1400,93 @@ function openEditor(id, preset) {
   if (canWrite) setTimeout(() => { if (!$("evForm").contains(document.activeElement)) $("fTitle").focus(); }, 30);
 }
 function setFErr(msg, ok) { const el = $("fErr"); el.textContent = msg; el.classList.toggle("ok", !!ok); }
+
+// ---------- 일정 사진 (편집 창) ----------
+let edPhotos = [], edRemoved = []; // edPhotos: { id, thumb, w, h, full? (새로 고른 사진의 큰 사진) }
+const PHOTO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg>';
+function renderEdPhotos() {
+  const box = $("fPhotos"); box.textContent = "";
+  edPhotos.forEach((p, i) => {
+    const wrapEl = document.createElement("div"); wrapEl.className = "photo-thumb";
+    const img = document.createElement("img"); img.src = p.thumb; img.alt = "";
+    img.onclick = () => openLightbox(edPhotos, i, $("fTitle").value.trim());
+    wrapEl.append(img);
+    if (canWrite) {
+      const rm = document.createElement("button"); rm.type = "button"; rm.className = "rm"; rm.textContent = "×"; rm.setAttribute("aria-label", t("removePhoto"));
+      rm.onclick = () => { const [gone] = edPhotos.splice(i, 1); if (gone && !gone.full) edRemoved.push(gone.id); renderEdPhotos(); };
+      wrapEl.append(rm);
+    }
+    box.append(wrapEl);
+  });
+  if (canWrite && edPhotos.length < MAX_PHOTOS) {
+    const add = document.createElement("button"); add.type = "button"; add.className = "photo-add"; add.textContent = t("addPhoto");
+    add.onclick = () => { $("fPhotoInput").value = ""; $("fPhotoInput").click(); };
+    box.append(add);
+  }
+}
+// 사진을 줄여서 JPEG 데이터로 만들어요 (휴대폰 사진의 회전 정보도 반영)
+async function shrinkImage(file, maxSide, quality, maxChars) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { bmp = await createImageBitmap(file); }
+  let side = maxSide, q = quality, url = "", w = 0, h = 0;
+  for (let tries = 0; tries < 8; tries++) {
+    const sc = Math.min(1, side / Math.max(bmp.width, bmp.height));
+    w = Math.max(1, Math.round(bmp.width * sc)); h = Math.max(1, Math.round(bmp.height * sc));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(bmp, 0, 0, w, h);
+    url = c.toDataURL("image/jpeg", q);
+    if (url.length <= maxChars) break;
+    if (q > 0.55) q -= 0.1; else side = Math.round(side * 0.8);
+  }
+  bmp.close?.();
+  return { url, w, h };
+}
+$("fPhotoInput").addEventListener("change", async () => {
+  const files = [...$("fPhotoInput").files];
+  for (const f of files) {
+    if (edPhotos.length >= MAX_PHOTOS) { setFErr(t("photoMax")); break; }
+    try {
+      const full = await shrinkImage(f, 1600, 0.82, 750000);
+      const thumb = await shrinkImage(f, 240, 0.65, 40000);
+      edPhotos.push({ id: randomId(16), thumb: thumb.url, w: full.w, h: full.h, full: full.url });
+    } catch (ex) { console.warn(ex); setFErr(t("photoBad")); }
+  }
+  renderEdPhotos();
+});
+
+// ---------- 사진 크게 보기 ----------
+let lb = null; const fullCache = new Map();
+async function lbShow() {
+  const it = lb.items[lb.i];
+  const img = $("lbImg");
+  img.src = it.full || fullCache.get(it.id) || it.thumb;
+  $("lbCap").textContent = [lb.title, lb.items.length > 1 ? `${lb.i + 1} / ${lb.items.length}` : ""].filter(Boolean).join(" · ");
+  show("lbPrev", lb.items.length > 1); show("lbNext", lb.items.length > 1);
+  if (it.full || fullCache.has(it.id)) return;
+  try {
+    const snap = await F.getDoc(photoRef(it.id));
+    const d = snap.exists() ? snap.data().data : null;
+    if (typeof d === "string" && d.startsWith("data:image/")) { fullCache.set(it.id, d); if (lb && lb.items[lb.i] === it) img.src = d; }
+    else if (lb && lb.items[lb.i] === it) $("lbCap").textContent += ` · ${t("photoLoadFail")}`;
+  } catch (ex) { console.warn(ex); if (lb && lb.items[lb.i] === it) $("lbCap").textContent += ` · ${t("photoLoadFail")}`; }
+}
+function openLightbox(items, i, title) { if (!items || !items.length) return; lb = { items, i: clamp(i, 0, items.length - 1), title }; show("lightbox"); lbShow(); $("lbClose").focus(); }
+function closeLightbox() { lb = null; show("lightbox", false); $("lbImg").removeAttribute("src"); }
+const lbStep = (d) => { if (!lb) return; lb.i = (lb.i + d + lb.items.length) % lb.items.length; lbShow(); };
+$("lbClose").onclick = closeLightbox;
+$("lbPrev").onclick = (e) => { e.stopPropagation(); lbStep(-1); };
+$("lbNext").onclick = (e) => { e.stopPropagation(); lbStep(1); };
+$("lightbox").addEventListener("click", (e) => { if (e.target === $("lightbox")) closeLightbox(); });
+document.addEventListener("keydown", (e) => {
+  if (!lb) return;
+  if (e.key === "Escape") { e.stopImmediatePropagation(); closeLightbox(); }
+  else if (e.key === "ArrowLeft") lbStep(-1);
+  else if (e.key === "ArrowRight") lbStep(1);
+}, true);
+// 휴대폰에서 옆으로 밀어서 넘기기
+let lbTouchX = null;
+$("lightbox").addEventListener("touchstart", (e) => { lbTouchX = e.touches[0].clientX; }, { passive: true });
+$("lightbox").addEventListener("touchend", (e) => { if (lbTouchX == null) return; const dx = e.changedTouches[0].clientX - lbTouchX; lbTouchX = null; if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1); });
 // 시작 날짜를 바꾸면 종료 날짜도 같은 만큼 옮겨요
 $("fDay").addEventListener("change", () => {
   const nd = Number($("fDay").value);
@@ -1358,18 +1518,27 @@ $("evForm").addEventListener("submit", async (e) => {
   if (end - start > MAX_LEN) { setFErr(t("tooLong")); return; }
   const cat = (document.querySelector('input[name="cat"]:checked') || {}).value || "etc";
   const prev = editingId ? events.get(editingId) : null;
-  const data = stamp({ title, place: $("fPlace").value.trim(), memo: $("fMemo").value.trim(), cat, day, start, end }, prev);
+  const newPhotos = edPhotos.filter((p) => p.full), removed = [...edRemoved];
+  const photos = edPhotos.map(({ id: pid, thumb, w, h }) => ({ id: pid, thumb, w, h }));
+  const data = stamp({ title, place: $("fPlace").value.trim(), memo: $("fMemo").value.trim(), cat, day, start, end, photos }, prev);
   const id = editingId || randomId(12);
   const wasNew = !editingId;
+  for (const p of newPhotos) fullCache.set(p.id, p.full);
   events.set(id, data); closeEditor(); renderTrip();
-  if (await saveEvent(id, data)) toast(wasNew ? t("added") : t("saved"));
+  // 큰 사진을 먼저 올리고, 그다음 일정을 저장해요
+  if (newPhotos.length) {
+    toast(t("photoSaving"));
+    try { for (const p of newPhotos) await F.setDoc(photoRef(p.id), { data: p.full, eventId: id, createdBy: me.uid, createdAt: Date.now() }); }
+    catch (ex) { console.error(ex); toast(ex && ex.code === "permission-denied" ? t("noPermission") : t("photoUploadFail")); return; }
+  }
+  if (await saveEvent(id, data)) { toast(wasNew ? t("added") : t("saved")); if (removed.length) deletePhotos(removed); }
 });
 $("fDelete").onclick = async () => {
   const btn = $("fDelete");
   if (!btn.classList.contains("armed")) { btn.classList.add("armed"); btn.textContent = t("deleteConfirm"); return; }
-  const id = editingId; closeEditor();
+  const id = editingId; const photoIds = (events.get(id)?.photos || []).map((p) => p.id); closeEditor();
   events.delete(id); renderTrip();
-  if (await removeEvent(id)) toast(t("deleted"));
+  if (await removeEvent(id, photoIds)) toast(t("deleted"));
 };
 
 // ---------- settings ----------
@@ -1421,7 +1590,11 @@ $("setForm").addEventListener("submit", async (e) => {
   try { await F.updateDoc(tripRef(), { ...next, updatedAt: Date.now() }); toast(t("settingsSaved")); }
   catch (ex) { writeFailed(ex); }
 });
-async function deleteAllEvents() { for (const id of [...events.keys()]) await F.deleteDoc(evRef(id)); }
+async function deleteAllEvents() {
+  for (const id of [...events.keys()]) await F.deleteDoc(evRef(id));
+  const ph = await F.getDocs(F.collection(fs, "trips", tripId, "photos"));
+  for (const d of ph.docs) await F.deleteDoc(d.ref);
+}
 $("sClear").onclick = async () => {
   const c = $("sClear");
   if (!c.classList.contains("armed")) { c.classList.add("armed"); c.textContent = t("clearConfirm", events.size); return; }
@@ -1437,10 +1610,15 @@ $("sDeleteTrip").onclick = async () => {
 
 // ---------- storage ----------
 async function saveEvent(id, data) {
-  try { await F.setDoc(evRef(id), { ...data, updatedAt: Date.now() }); return true; } catch (ex) { return writeFailed(ex); }
+  // 사진이 없으면 photos 칸을 아예 빼고 저장해요 (사진 규칙을 아직 게시하지 않았어도 일반 일정은 저장되게)
+  const { photos, ...rest } = data;
+  const body = photos && photos.length ? { ...rest, photos } : rest;
+  try { await F.setDoc(evRef(id), { ...body, updatedAt: Date.now() }); return true; } catch (ex) { return writeFailed(ex); }
 }
-async function removeEvent(id) {
-  try { await F.deleteDoc(evRef(id)); return true; } catch (ex) { return writeFailed(ex); }
+const photoRef = (pid, tid = tripId) => F.doc(fs, "trips", tid, "photos", pid);
+async function deletePhotos(ids, tid = tripId) { for (const pid of ids) { try { await F.deleteDoc(photoRef(pid, tid)); } catch (ex) { console.warn(ex); } } }
+async function removeEvent(id, photoIds = []) {
+  try { await F.deleteDoc(evRef(id)); await deletePhotos(photoIds); return true; } catch (ex) { return writeFailed(ex); }
 }
 function writeFailed(ex) {
   console.error(ex);

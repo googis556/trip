@@ -23,7 +23,9 @@ service cloud.firestore {
 
     function validEvent(d) {
       return d.keys().hasOnly(['title', 'place', 'memo', 'cat', 'day', 'start', 'end',
-                               'createdBy', 'createdByName', 'updatedBy', 'updatedByName', 'updatedAt'])
+                               'createdBy', 'createdByName', 'updatedBy', 'updatedByName', 'updatedAt', 'photos'])
+        // 사진: 작은 미리보기 목록만 (최대 4장). 큰 사진은 photos 문서에 따로 있어요
+        && (!('photos' in d) || (d.photos is list && d.photos.size() <= 4))
         && d.title is string && d.title.size() <= 80
         && d.place is string && d.place.size() <= 120
         && d.memo is string && d.memo.size() <= 500
@@ -79,10 +81,20 @@ service cloud.firestore {
 
       match /events/{eventId} {
         allow read: if tripId.size() >= 12;
-        allow create: if isMember(tripOf(tripId)) && validEvent(request.resource.data)
+        allow create: if isMember(tripOf(tripId)) && eventId.matches('^[a-z0-9]{8,40}$') && validEvent(request.resource.data)
           && request.resource.data.createdBy == request.auth.uid;
         allow update: if isMember(tripOf(tripId)) && validEvent(request.resource.data)
           && request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if isMember(tripOf(tripId));
+      }
+
+      // 일정 사진의 큰 사진 (줄여서 저장한 JPEG 데이터). 링크를 아는 사람은 볼 수 있고, 편집자만 올리고 지울 수 있어요
+      match /photos/{photoId} {
+        allow read: if tripId.size() >= 12;
+        allow create: if isMember(tripOf(tripId)) && photoId.matches('^[a-z0-9]{8,40}$')
+          && request.resource.data.keys().hasOnly(['data', 'eventId', 'createdBy', 'createdAt'])
+          && request.resource.data.data is string && request.resource.data.data.size() < 1000000
+          && request.resource.data.createdBy == request.auth.uid;
         allow delete: if isMember(tripOf(tripId));
       }
     }
