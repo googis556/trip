@@ -1,6 +1,6 @@
 # 여행 일정표
 
-주소: https://googis556.github.io/trip/
+주소: https://kimchiplan.com (예전 주소 https://googis556.github.io/trip/ 도 자동으로 넘어가요)
 
 함께 짜는 여행 일정표예요. 회원가입(개인 이름 또는 단체 이름) → 여행 만들기 → 시간표에서 드래그하거나 시간을 입력해 일정 추가 → 링크로 공유 → 이미지(PNG)·PDF로 내보내기.
 
@@ -16,7 +16,7 @@
 4. **Firestore Database** → 데이터베이스 만들기 (위치: `asia-northeast3` 서울 추천, 프로덕션 모드)
 5. Firestore → **규칙** 탭에 [`firestore.rules`](firestore.rules) 내용을 통째로 붙여넣고 게시
 6. 프로젝트 설정(톱니바퀴) → 일반 → 내 앱 → **웹 앱(`</>`) 추가** → 나오는 `firebaseConfig` 값을 [`firebase-config.js`](firebase-config.js)의 `null` 자리에 붙여넣기
-7. 저장소 Settings → Pages → Branch를 `main` / `(root)`로 저장하면 `https://googis556.github.io/trip/` 에서 열려요.
+7. 저장소 Settings → Pages → Branch를 `main` / `(root)`로 저장해요. 도메인은 `CNAME` 파일(kimchiplan.com)로 연결돼 있고, Firebase 승인된 도메인에 `kimchiplan.com`, `www.kimchiplan.com`이 들어가 있어야 로그인이 돼요.
 
 ## 파일
 
