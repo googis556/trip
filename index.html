@@ -605,7 +605,7 @@ const I18N = {
     mdw: (d, w) => `${d.getMonth() + 1}/${d.getDate()}(${w})`,
     dayN: (n) => `${n}일차`,
     range_: (a, b, days) => `${a.getFullYear()}.${a.getMonth() + 1}.${a.getDate()} – ${b.getMonth() + 1}.${b.getDate()} · ${days > 1 ? `${days - 1}박 ` : ""}${days}일`,
-    weekRange: (a, b) => `${a.getFullYear()}.${a.getMonth() + 1}.${a.getDate()}(일) – ${b.getMonth() + 1}.${b.getDate()}(토)`,
+    weekRange: (a, b) => `${a.getFullYear()}.${a.getMonth() + 1}.${a.getDate()}(${I18N.ko.wd[a.getDay()]}) – ${b.getMonth() + 1}.${b.getDate()}(${I18N.ko.wd[b.getDay()]})`,
     weekOf: (i, n) => `${i}/${n}주`,
     tripLen: (n) => n === 1 ? "당일치기" : `${n - 1}박 ${n}일`,
     headDate: (d, w) => `${d.getMonth() + 1}/${d.getDate()} (${w})`,
@@ -653,6 +653,8 @@ const I18N = {
     allRange: (n) => `전체 일정 (${n}일)`,
     subList: "날짜별로 시간, 일정, 장소, 메모를 정리한 표로 만들어요.",
     subWeek: "일요일부터 토요일까지 한 주를 시간표 그대로 휴대폰 화면에 맞춘 이미지로 만들어요. 여행이 여러 주에 걸치면 주마다 한 장씩 만들어요.",
+    fmtWeekRange: (a, b) => `주간 시간표 (${a}~${b})`, fmtWeek2Range: (a, b) => `2주 시간표 (가로, ${a}~${b})`,
+    weekFromHint: (on, d) => on ? ` 지금은 출발 요일(${d})부터 시작해요. 버튼을 한 번 더 누르면 일요일부터 시작해요.` : " 버튼을 한 번 더 누르면 출발 요일부터 시작해요.",
     foot: (d) => `여행 일정표 · ${d} 기준`, asOf: (d) => `${d} 기준`,
     fileTrip: "여행", fileWeek: "주간시간표", fileWeekN: (i) => `-${i}주`, fileAll: "전체일정", fileDay: (n) => `${n}일차`,
     page: (i, n) => `${i}쪽 / ${n}쪽`, previewMaking: "미리보기를 만드는 중…", previewFail: "미리보기를 만들지 못했어요.", previewFailHint: "인터넷 연결을 확인하고 형식을 다시 골라 보세요.",
@@ -710,7 +712,7 @@ const I18N = {
     mdw: (d, w) => `${w} ${d.getMonth() + 1}/${d.getDate()}`,
     dayN: (n) => `Day ${n}`,
     range_: (a, b, days) => `${MON[a.getMonth()]} ${a.getDate()} – ${MON[b.getMonth()]} ${b.getDate()}, ${b.getFullYear()} · ${days === 1 ? "day trip" : `${days} days, ${days - 1} night${days > 2 ? "s" : ""}`}`,
-    weekRange: (a, b) => `Sun ${MON[a.getMonth()]} ${a.getDate()} – Sat ${MON[b.getMonth()]} ${b.getDate()}, ${b.getFullYear()}`,
+    weekRange: (a, b) => `${I18N.en.wd[a.getDay()]} ${MON[a.getMonth()]} ${a.getDate()} – ${I18N.en.wd[b.getDay()]} ${MON[b.getMonth()]} ${b.getDate()}, ${b.getFullYear()}`,
     weekOf: (i, n) => `week ${i}/${n}`,
     tripLen: (n) => n === 1 ? "Day trip" : `${n} days, ${n - 1} night${n > 2 ? "s" : ""}`,
     headDate: (d, w) => `${w} ${d.getMonth() + 1}/${d.getDate()}`,
@@ -752,6 +754,8 @@ const I18N = {
     allRange: (n) => `Whole trip (${n} days)`,
     subList: "A table of each day's times, events, places and notes.",
     subWeek: "Each Sunday–Saturday week as a timetable image sized for phone screens. Trips spanning several weeks get one image per week.",
+    fmtWeekRange: (a, b) => `Weekly timetable (${a}–${b})`, fmtWeek2Range: (a, b) => `2-week timetable (landscape, ${a}–${b})`,
+    weekFromHint: (on, d) => on ? ` Weeks now start on the departure weekday (${d}). Tap the button again to start on Sunday.` : " Tap the button again to start weeks on the departure weekday.",
     foot: (d) => `Trip Planner · as of ${d}`, asOf: (d) => `as of ${d}`,
     fileTrip: "trip", fileWeek: "weekly", fileWeekN: (i) => `-week${i}`, fileAll: "itinerary", fileDay: (n) => `day${n}`,
     page: (i, n) => `Page ${i} of ${n}`, previewMaking: "Making the preview…", previewFail: "Couldn't make the preview.", previewFailHint: "Check your internet connection and pick the format again.",
@@ -1824,11 +1828,29 @@ $("exportBtn").onclick = () => {
 };
 $("xCancel").onclick = () => { show("exportSheet", false); xToken++; clearPreview(); $("xPrev").textContent = ""; };
 $("xRange").addEventListener("change", preparePreview);
+let weekFromStart = false; // 주간·2주 시간표를 출발 요일부터 시작할지 (같은 버튼을 한 번 더 누르면 바뀌어요)
+try { weekFromStart = localStorage.getItem("trip.weekFrom") === "1"; } catch {}
 function syncExportMode() {
   const week = $("xWeek").checked, week2 = $("xWeek2").checked;
   show("xRangeField", !week && !week2);
-  $("xSub").textContent = week2 ? t("subWeek2") : week ? t("subWeek") : t("subList");
+  const sd = dayDate(0).getDay(), s0 = weekFromStart ? sd : 0, e0 = (s0 + 6) % 7;
+  $("xWeek").nextElementSibling.textContent = t("fmtWeekRange", wd(s0), wd(e0));
+  $("xWeek2").nextElementSibling.textContent = t("fmtWeek2Range", wd(s0), wd(e0));
+  const hint = sd === 0 ? "" : t("weekFromHint", weekFromStart, wd(sd));
+  $("xSub").textContent = week2 ? t("subWeek2") + hint : week ? t("subWeek") + hint : t("subList");
 }
+["xWeek", "xWeek2"].forEach((id) => {
+  const input = $(id), label = input.closest("label");
+  let wasChecked = false;
+  label.addEventListener("pointerdown", () => { wasChecked = input.checked; });
+  label.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") wasChecked = input.checked; });
+  label.addEventListener("click", () => {
+    if (!wasChecked) return; wasChecked = false;
+    weekFromStart = !weekFromStart;
+    try { localStorage.setItem("trip.weekFrom", weekFromStart ? "1" : "0"); } catch {}
+    syncExportMode(); preparePreview();
+  });
+});
 document.querySelectorAll('input[name="xfmt"]').forEach((r) => r.addEventListener("change", () => { syncExportMode(); preparePreview(); }));
 
 // ---------- weekly timetable image ----------
@@ -1838,7 +1860,8 @@ function tripWeeks(multiple = 1) {
   const base = Date.UTC(first.getFullYear(), first.getMonth(), first.getDate());
   const idxOf = (d) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - base) / 86400000);
   const weeks = [];
-  const sun = new Date(first.getFullYear(), first.getMonth(), first.getDate() - first.getDay());
+  const startDow = weekFromStart ? first.getDay() : 0; // 0 = 일요일
+  const sun = new Date(first.getFullYear(), first.getMonth(), first.getDate() - ((first.getDay() - startDow + 7) % 7));
   for (let w = sun; idxOf(w) < info.days; w = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 7)) {
     weeks.push(Array.from({ length: 7 }, (_, i) => { const date = new Date(w.getFullYear(), w.getMonth(), w.getDate() + i); return { date, idx: idxOf(date) }; }));
   }
@@ -1896,9 +1919,11 @@ function buildWeekImages(box, span = 1) {
     rail.append(rh, rb); grid.append(rail);
     cols.forEach((c, ci) => {
       const inTrip = c.idx >= 0 && c.idx < info.days;
-      const col = document.createElement("div"); col.className = "xw-col" + (inTrip ? "" : " off") + (ci > 0 && ci % 7 === 0 ? " wk-start" : "");
-      const head = document.createElement("div"); head.className = "xw-head" + (ci % 7 === 0 ? " sun" : ci % 7 === 6 ? " sat" : "");
-      const hb = document.createElement("b"); hb.textContent = wd(ci % 7);
+      const dow = c.date.getDay();
+      // 2주 시간표: 토요일 오른쪽(토·일 사이)에 굵은 선
+      const col = document.createElement("div"); col.className = "xw-col" + (inTrip ? "" : " off") + (span === 2 && ci > 0 && dow === 0 ? " wk-start" : "");
+      const head = document.createElement("div"); head.className = "xw-head" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+      const hb = document.createElement("b"); hb.textContent = wd(dow);
       const hs = document.createElement("small"); hs.textContent = `${c.date.getMonth() + 1}/${c.date.getDate()}`;
       head.append(hb, hs);
       if (inTrip) { const hn = document.createElement("small"); hn.className = "xw-n"; hn.textContent = t("dayN", c.idx + 1); head.append(hn); }
