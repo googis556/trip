@@ -246,6 +246,7 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xp-none { color: #8a9aa1; font-size: 13px; padding: 10px 0; border-top: 1px solid #e6ecef; }
 .xp-foot { font-size: 11px; color: #8a9aa1; padding: 0 32px 20px; background: #ffffff; display: flex; align-items: center; gap: 6px; }
 .xp-foot img { width: 14px; height: 14px; }
+.xp-foot.pdf { padding: 10px 32px 4px; }
 /* 회사 로고 + 이름 (이미지·PDF 머리) */
 .xp-brand { display: flex; align-items: center; gap: 8px; padding: 22px 32px 0; background: #ffffff; }
 .xp-day > .xp-brand { padding: 0 0 12px; margin-bottom: 14px; border-bottom: 1px solid #e6ecef; }
@@ -1925,7 +1926,6 @@ function brandRow(cls) {
   const img = document.createElement("img"); img.src = BRAND.logo; img.alt = "";
   const b = document.createElement("b"); b.textContent = BRAND.name;
   row.append(img, b);
-  if (cls === "xp-brand") { const sp = document.createElement("span"); sp.textContent = BRAND.site; row.append(sp); }
   return row;
 }
 function brandFoot(cls) {
@@ -1934,14 +1934,13 @@ function brandFoot(cls) {
   f.append(img, `${BRAND.name} · ${BRAND.site} · ${t("asOf", iso(new Date()))}`);
   return f;
 }
-// perPage: PDF처럼 날짜마다 따로 찍을 때는 날짜마다 머리에 로고를 넣어요
+// perPage: PDF(날짜별 페이지)용. 위쪽 로고 없이 만들고, 로고·주소는 쪽마다 아래에 따로 넣어요
 function buildExport(days, box, perPage = false) {
   const root = document.createElement("div"); root.className = "xp";
   if (!perPage) root.append(brandRow("xp-brand"));
   const sections = [];
   for (const d of days) {
     const sec = document.createElement("section"); sec.className = "xp-day";
-    if (perPage) sec.append(brandRow("xp-brand"));
     const tl = document.createElement("div"); tl.className = "xp-trip"; tl.textContent = `${info.title} · ${rangeText(info.start, info.days)}`;
     const h = document.createElement("div"); h.className = "xp-h"; h.textContent = dayLabel(d);
     sec.append(tl, h);
@@ -2004,17 +2003,24 @@ async function makeFiles() {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
     const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
     const M = 12, W = 210 - M * 2, H = 297 - M * 2;
+    const footEl = brandFoot("xp-foot pdf"); footEl.style.width = "760px"; box.append(footEl);
+    const footCanvas = await snap(footEl);
     let first = true; const previews = [];
     for (const sec of sections) {
       const canvas = await snap(sec);
-      const pxPerMm = canvas.width / W, slice = Math.floor(H * pxPerMm);
+      const pxPerMm = canvas.width / W;
+      const pageH = Math.floor(H * pxPerMm);                                   // 한 쪽에 들어가는 높이 (px)
+      const footH = Math.round(footCanvas.height * (canvas.width / footCanvas.width));
+      const slice = pageH - footH;                                             // 아래 로고·주소 자리를 빼고 남는 내용 높이
       for (let y = 0; y < canvas.height; y += slice) {
         const h = Math.min(slice, canvas.height - y);
-        const c = document.createElement("canvas"); c.width = canvas.width; c.height = h;
-        const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, h); ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+        const c = document.createElement("canvas"); c.width = canvas.width; c.height = pageH;
+        const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, pageH);
+        ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+        ctx.drawImage(footCanvas, 0, pageH - footH, canvas.width, footH);
         if (!first) pdf.addPage(); first = false;
         const jpg = c.toDataURL("image/jpeg", 0.92);
-        pdf.addImage(jpg, "JPEG", M, M, W, h / pxPerMm);
+        pdf.addImage(jpg, "JPEG", M, M, W, H);
         previews.push({ src: jpg, cap: "" });
       }
     }
