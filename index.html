@@ -257,6 +257,8 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xw { width: 540px; background: #ffffff; color: #13232b; font-family: var(--font-body); padding: 18px 14px 14px; box-sizing: border-box; }
 .xw-title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
 .xw-top { display: flex; align-items: flex-start; gap: 10px; }
+.xw.xw2 { width: 960px; }
+.xw-col.wk-start { border-left: 2px solid #9fb0b8; }
 .xw-top > div:first-child { min-width: 0; flex: 1; }
 .xw-brand { display: flex; align-items: center; gap: 5px; flex: none; padding-top: 3px; }
 .xw-brand img { width: 18px; height: 18px; display: block; }
@@ -514,6 +516,7 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
         <label><input type="radio" name="xfmt" value="png" id="xPng" checked><span data-i18n="fmtPng">이미지 (PNG)</span></label>
         <label><input type="radio" name="xfmt" value="pdf" id="xPdf"><span data-i18n="fmtPdf">PDF (날짜별 페이지)</span></label>
         <label><input type="radio" name="xfmt" value="week" id="xWeek"><span data-i18n="fmtWeek">주간 시간표 (일~토)</span></label>
+        <label><input type="radio" name="xfmt" value="week2" id="xWeek2"><span data-i18n="fmtWeek2">2주 시간표 (가로)</span></label>
       </div>
     </div>
     <div class="xprev" id="xPrev" aria-label="미리보기" data-i18n-aria="preview"></div>
@@ -592,7 +595,9 @@ const I18N = {
     tripName: "여행 이름", departDate: "출발일", returnDate: "돌아오는 날",
     clearAll: "일정 모두 삭제", deleteTrip: "여행 삭제",
     exportTitle: "이미지·PDF로 공유", range: "범위", format: "형식",
-    fmtPng: "이미지 (PNG)", fmtPdf: "PDF (날짜별 페이지)", fmtWeek: "주간 시간표 (일~토)",
+    fmtPng: "이미지 (PNG)", fmtPdf: "PDF (날짜별 페이지)", fmtWeek: "주간 시간표 (일~토)", fmtWeek2: "2주 시간표 (가로)",
+    subWeek2: "일요일부터 2주 뒤 토요일까지 14일을 가로로 긴 시간표 이미지 한 장에 담아요. 여행이 2주보다 길면 2주마다 한 장씩 만들어요.",
+    fileWeek2: "2주시간표", fileSheetN: (i) => `-${i}`, sheetOf: (i, n) => `${i}/${n}장`,
     preview: "미리보기", saveFile: "파일로 저장", shareFiles: "공유하기",
     copyTitle: "복사", copyFallback: "자동 복사가 안 됐어요. 아래 내용을 길게 눌러 복사하세요.",
     // 날짜·시간
@@ -696,7 +701,9 @@ const I18N = {
     tripName: "Trip name", departDate: "Departure", returnDate: "Return",
     clearAll: "Delete all events", deleteTrip: "Delete trip",
     exportTitle: "Share as image or PDF", range: "Range", format: "Format",
-    fmtPng: "Image (PNG)", fmtPdf: "PDF (page per day)", fmtWeek: "Weekly timetable (Sun–Sat)",
+    fmtPng: "Image (PNG)", fmtPdf: "PDF (page per day)", fmtWeek: "Weekly timetable (Sun–Sat)", fmtWeek2: "2-week timetable (landscape)",
+    subWeek2: "Two Sunday–Saturday weeks side by side in one landscape timetable image. Longer trips get one image per two weeks.",
+    fileWeek2: "2weeks", fileSheetN: (i) => `-${i}`, sheetOf: (i, n) => `image ${i}/${n}`,
     preview: "Preview", saveFile: "Save file", shareFiles: "Share",
     copyTitle: "Copy", copyFallback: "Couldn't copy automatically. Press and hold the text below to copy it.",
     wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -1818,21 +1825,26 @@ $("exportBtn").onclick = () => {
 $("xCancel").onclick = () => { show("exportSheet", false); xToken++; clearPreview(); $("xPrev").textContent = ""; };
 $("xRange").addEventListener("change", preparePreview);
 function syncExportMode() {
-  const week = $("xWeek").checked;
-  show("xRangeField", !week);
-  $("xSub").textContent = week ? t("subWeek") : t("subList");
+  const week = $("xWeek").checked, week2 = $("xWeek2").checked;
+  show("xRangeField", !week && !week2);
+  $("xSub").textContent = week2 ? t("subWeek2") : week ? t("subWeek") : t("subList");
 }
 document.querySelectorAll('input[name="xfmt"]').forEach((r) => r.addEventListener("change", () => { syncExportMode(); preparePreview(); }));
 
 // ---------- weekly timetable image ----------
 // 여행 날짜가 들어있는 주(일~토)마다 7칸 시간표를 만들어요
-function tripWeeks() {
+function tripWeeks(multiple = 1) {
   const first = dayDate(0);
   const base = Date.UTC(first.getFullYear(), first.getMonth(), first.getDate());
   const idxOf = (d) => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - base) / 86400000);
   const weeks = [];
   const sun = new Date(first.getFullYear(), first.getMonth(), first.getDate() - first.getDay());
   for (let w = sun; idxOf(w) < info.days; w = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 7)) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => { const date = new Date(w.getFullYear(), w.getMonth(), w.getDate() + i); return { date, idx: idxOf(date) }; }));
+  }
+  while (weeks.length % multiple) {
+    const last = weeks[weeks.length - 1][0].date;
+    const w = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 7);
     weeks.push(Array.from({ length: 7 }, (_, i) => { const date = new Date(w.getFullYear(), w.getMonth(), w.getDate() + i); return { date, idx: idxOf(date) }; }));
   }
   return weeks;
@@ -1852,10 +1864,13 @@ function segmentsByDay() {
 }
 // 미리보기를 연달아 만들 때 서로 지우지 않도록, 만들 때마다 작업 상자를 따로 써요
 function newStageBox() { const box = document.createElement("div"); $("xpStage").append(box); return box; }
-function buildWeekImages(box) {
+// span 1: 세로형 한 주(일~토), span 2: 가로형 두 주(14일)
+function buildWeekImages(box, span = 1) {
   const segs = segmentsByDay();
   const roots = [];
-  const weeks = tripWeeks();
+  const allWeeks = tripWeeks(span);
+  const weeks = [];
+  for (let i = 0; i < allWeeks.length; i += span) weeks.push(allWeeks.slice(i, i + span).flat());
   weeks.forEach((cols, wi) => {
     // 하루 종일 이어지는 조각(숙소 등)은 어느 시간대로 잘라도 보이니까, 그릴 시간 범위를 정할 때는 빼요
     const inWeek = cols.flatMap((c) => segs.get(c.idx) || []).filter((x) => !(x.start === 0 && x.end >= 1440));
@@ -1863,13 +1878,14 @@ function buildWeekImages(box) {
     if (inWeek.length) { h0 = Math.floor(Math.min(...inWeek.map((x) => x.start)) / 60); h1 = Math.ceil(Math.max(...inWeek.map((x) => x.end)) / 60); }
     if (h1 - h0 < 6) { h1 = Math.min(24, h0 + 6); h0 = Math.max(0, h1 - 6); }
     const hours = h1 - h0;
-    const HH = clamp(Math.round(700 / hours), 22, 56); // 이미지 전체가 휴대폰 한 화면(약 9:16) 안에 들어오도록 한 시간 높이를 조절
+    // 한 시간 높이: 세로형은 휴대폰 한 화면(약 9:16), 가로형은 약 16:9에 들어오도록
+    const HH = span === 2 ? clamp(Math.round(400 / hours), 14, 40) : clamp(Math.round(700 / hours), 22, 56);
     const bodyH = hours * HH;
-    const root = document.createElement("div"); root.className = "xw";
+    const root = document.createElement("div"); root.className = "xw" + (span === 2 ? " xw2" : "");
     const title = document.createElement("div"); title.className = "xw-title"; title.textContent = info.title;
     const sub = document.createElement("div"); sub.className = "xw-sub";
-    const a = cols[0].date, b = cols[6].date;
-    sub.textContent = t("weekRange", a, b) + (weeks.length > 1 ? ` · ${t("weekOf", wi + 1, weeks.length)}` : "");
+    const a = cols[0].date, b = cols[cols.length - 1].date;
+    sub.textContent = t("weekRange", a, b) + (weeks.length > 1 ? ` · ${span === 2 ? t("sheetOf", wi + 1, weeks.length) : t("weekOf", wi + 1, weeks.length)}` : "");
     const legend = document.createElement("div"); legend.className = "xw-legend";
     for (const c of CATS) { const sp = document.createElement("span"); const i = document.createElement("i"); i.style.background = c.fg; sp.append(i, catLabel(c.id)); legend.append(sp); }
     const grid = document.createElement("div"); grid.className = "xw-grid";
@@ -1880,9 +1896,9 @@ function buildWeekImages(box) {
     rail.append(rh, rb); grid.append(rail);
     cols.forEach((c, ci) => {
       const inTrip = c.idx >= 0 && c.idx < info.days;
-      const col = document.createElement("div"); col.className = "xw-col" + (inTrip ? "" : " off");
-      const head = document.createElement("div"); head.className = "xw-head" + (ci === 0 ? " sun" : ci === 6 ? " sat" : "");
-      const hb = document.createElement("b"); hb.textContent = wd(ci);
+      const col = document.createElement("div"); col.className = "xw-col" + (inTrip ? "" : " off") + (ci > 0 && ci % 7 === 0 ? " wk-start" : "");
+      const head = document.createElement("div"); head.className = "xw-head" + (ci % 7 === 0 ? " sun" : ci % 7 === 6 ? " sat" : "");
+      const hb = document.createElement("b"); hb.textContent = wd(ci % 7);
       const hs = document.createElement("small"); hs.textContent = `${c.date.getMonth() + 1}/${c.date.getDate()}`;
       head.append(hb, hs);
       if (inTrip) { const hn = document.createElement("small"); hn.className = "xw-n"; hn.textContent = t("dayN", c.idx + 1); head.append(hn); }
@@ -1969,18 +1985,21 @@ function buildExport(days, box, perPage = false) {
 async function makeFiles() {
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
   const fmt = document.querySelector('input[name="xfmt"]:checked').value;
-  if (fmt === "week") {
+  if (fmt === "week" || fmt === "week2") {
+    const span = fmt === "week2" ? 2 : 1;
     try { await document.fonts.ready; } catch {}
     const safeW = (info.title || t("fileTrip")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileTrip");
     await waitLogo();
     const box = newStageBox();
     try {
-      const roots = buildWeekImages(box), files = [], previews = [];
+      const roots = buildWeekImages(box, span), files = [], previews = [];
       for (let i = 0; i < roots.length; i++) {
         const canvas = await window.html2canvas(roots[i], { scale: 2, backgroundColor: "#ffffff", logging: false });
         const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
-        files.push(new File([blob], `${safeW}-${t("fileWeek")}${roots.length > 1 ? t("fileWeekN", i + 1) : ""}.png`, { type: "image/png" }));
-        previews.push({ src: URL.createObjectURL(blob), cap: roots.length > 1 ? t("weekOf", i + 1, roots.length) : "" });
+        const base = span === 2 ? t("fileWeek2") : t("fileWeek");
+        const nth = roots.length > 1 ? (span === 2 ? t("fileSheetN", i + 1) : t("fileWeekN", i + 1)) : "";
+        files.push(new File([blob], `${safeW}-${base}${nth}.png`, { type: "image/png" }));
+        previews.push({ src: URL.createObjectURL(blob), cap: roots.length > 1 ? (span === 2 ? t("sheetOf", i + 1, roots.length) : t("weekOf", i + 1, roots.length)) : "" });
       }
       return { files, previews };
     } finally { box.remove(); }
