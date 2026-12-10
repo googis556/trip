@@ -244,10 +244,22 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xp-memo { font-size: 12.5px; color: #5d6f78; margin-top: 3px; white-space: pre-wrap; }
 .xp-row.cont .xp-time { color: #5d6f78; }
 .xp-none { color: #8a9aa1; font-size: 13px; padding: 10px 0; border-top: 1px solid #e6ecef; }
-.xp-foot { font-size: 11px; color: #8a9aa1; padding: 0 32px 20px; background: #ffffff; }
+.xp-foot { font-size: 11px; color: #8a9aa1; padding: 0 32px 20px; background: #ffffff; display: flex; align-items: center; gap: 6px; }
+.xp-foot img { width: 14px; height: 14px; }
+/* 회사 로고 + 이름 (이미지·PDF 머리) */
+.xp-brand { display: flex; align-items: center; gap: 8px; padding: 22px 32px 0; background: #ffffff; }
+.xp-day > .xp-brand { padding: 0 0 12px; margin-bottom: 14px; border-bottom: 1px solid #e6ecef; }
+.xp-brand img { width: 24px; height: 24px; display: block; }
+.xp-brand b { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: #13232b; }
+.xp-brand span { margin-left: auto; font-size: 11.5px; color: #8a9aa1; font-family: var(--font-mono); }
 /* weekly timetable image: 540 CSS px wide, rendered at 2x = 1080px for phones */
 .xw { width: 540px; background: #ffffff; color: #13232b; font-family: var(--font-body); padding: 18px 14px 14px; box-sizing: border-box; }
 .xw-title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.xw-top { display: flex; align-items: flex-start; gap: 10px; }
+.xw-top > div:first-child { min-width: 0; flex: 1; }
+.xw-brand { display: flex; align-items: center; gap: 5px; flex: none; padding-top: 3px; }
+.xw-brand img { width: 18px; height: 18px; display: block; }
+.xw-brand b { font-size: 11.5px; font-weight: 700; color: #13232b; letter-spacing: -.01em; }
 .xw-sub { font-size: 11px; color: #5d6f78; margin-top: 2px; font-family: var(--font-mono); }
 .xw-legend { display: flex; flex-wrap: wrap; gap: 3px 9px; font-size: 10px; color: #5d6f78; margin: 8px 0 10px; }
 .xw-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
@@ -271,7 +283,8 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xw-ev .n { font-weight: 700; color: #13232b; overflow-wrap: anywhere; }
 .xw-ev.one { padding: 0 3px; display: flex; align-items: center; }
 .xw-ev.one .n { white-space: nowrap; overflow: hidden; font-size: 9px; }
-.xw-foot { font-size: 9.5px; color: #8a9aa1; margin-top: 8px; }
+.xw-foot { font-size: 9.5px; color: #8a9aa1; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+.xw-foot img { width: 11px; height: 11px; }
 
 /* 휴대폰·태블릿(터치): 입력칸 글자를 16px로 — 아이폰 사파리가 입력칸을 누를 때 화면을 자동 확대하지 않게 */
 @media (pointer: coarse), (max-width: 700px) {
@@ -634,7 +647,7 @@ const I18N = {
     allRange: (n) => `전체 일정 (${n}일)`,
     subList: "날짜별로 시간, 일정, 장소, 메모를 정리한 표로 만들어요.",
     subWeek: "일요일부터 토요일까지 한 주를 시간표 그대로 휴대폰 화면에 맞춘 이미지로 만들어요. 여행이 여러 주에 걸치면 주마다 한 장씩 만들어요.",
-    foot: (d) => `여행 일정표 · ${d} 기준`,
+    foot: (d) => `여행 일정표 · ${d} 기준`, asOf: (d) => `${d} 기준`,
     fileTrip: "여행", fileWeek: "주간시간표", fileWeekN: (i) => `-${i}주`, fileAll: "전체일정", fileDay: (n) => `${n}일차`,
     page: (i, n) => `${i}쪽 / ${n}쪽`, previewMaking: "미리보기를 만드는 중…", previewFail: "미리보기를 만들지 못했어요.", previewFailHint: "인터넷 연결을 확인하고 형식을 다시 골라 보세요.",
     nFiles: (n) => `파일 ${n}개`, shared: "공유했어요.", savedFiles: (n) => `파일 ${n}개를 저장했어요.`, savedFile: (f) => `${f} 파일을 저장했어요.`,
@@ -731,7 +744,7 @@ const I18N = {
     allRange: (n) => `Whole trip (${n} days)`,
     subList: "A table of each day's times, events, places and notes.",
     subWeek: "Each Sunday–Saturday week as a timetable image sized for phone screens. Trips spanning several weeks get one image per week.",
-    foot: (d) => `Trip Planner · as of ${d}`,
+    foot: (d) => `Trip Planner · as of ${d}`, asOf: (d) => `as of ${d}`,
     fileTrip: "trip", fileWeek: "weekly", fileWeekN: (i) => `-week${i}`, fileAll: "itinerary", fileDay: (n) => `day${n}`,
     page: (i, n) => `Page ${i} of ${n}`, previewMaking: "Making the preview…", previewFail: "Couldn't make the preview.", previewFailHint: "Check your internet connection and pick the format again.",
     nFiles: (n) => `${n} files`, shared: "Shared.", savedFiles: (n) => `Saved ${n} files.`, savedFile: (f) => `Saved ${f}.`,
@@ -1891,18 +1904,44 @@ function buildWeekImages(box) {
       }
       col.append(head, body); grid.append(col);
     });
-    const foot = document.createElement("div"); foot.className = "xw-foot"; foot.textContent = t("foot", iso(new Date()));
-    root.append(title, sub, legend, grid, foot);
+    const foot = brandFoot("xw-foot");
+    const top = document.createElement("div"); top.className = "xw-top";
+    const left = document.createElement("div"); left.append(title, sub);
+    top.append(left, brandRow("xw-brand"));
+    root.append(top, legend, grid, foot);
     box.append(root); roots.push(root);
   });
   return roots;
 }
 
-function buildExport(days, box) {
+// ---------- 내보내기에 들어가는 회사 로고·이름 ----------
+const BRAND = { name: "KimchiPlan", site: "kimchiplan.com", logo: "logo.png" };
+let logoReady = null; // 캡처 전에 로고 그림이 다 불러와지도록 한 번만 기다려요
+function waitLogo() {
+  return logoReady ||= new Promise((res) => { const i = new Image(); i.onload = i.onerror = () => res(); i.src = BRAND.logo; });
+}
+function brandRow(cls) {
+  const row = document.createElement("div"); row.className = cls;
+  const img = document.createElement("img"); img.src = BRAND.logo; img.alt = "";
+  const b = document.createElement("b"); b.textContent = BRAND.name;
+  row.append(img, b);
+  if (cls === "xp-brand") { const sp = document.createElement("span"); sp.textContent = BRAND.site; row.append(sp); }
+  return row;
+}
+function brandFoot(cls) {
+  const f = document.createElement("div"); f.className = cls;
+  const img = document.createElement("img"); img.src = BRAND.logo; img.alt = "";
+  f.append(img, `${BRAND.name} · ${BRAND.site} · ${t("asOf", iso(new Date()))}`);
+  return f;
+}
+// perPage: PDF처럼 날짜마다 따로 찍을 때는 날짜마다 머리에 로고를 넣어요
+function buildExport(days, box, perPage = false) {
   const root = document.createElement("div"); root.className = "xp";
+  if (!perPage) root.append(brandRow("xp-brand"));
   const sections = [];
   for (const d of days) {
     const sec = document.createElement("section"); sec.className = "xp-day";
+    if (perPage) sec.append(brandRow("xp-brand"));
     const tl = document.createElement("div"); tl.className = "xp-trip"; tl.textContent = `${info.title} · ${rangeText(info.start, info.days)}`;
     const h = document.createElement("div"); h.className = "xp-h"; h.textContent = dayLabel(d);
     sec.append(tl, h);
@@ -1923,7 +1962,7 @@ function buildExport(days, box) {
     }
     root.append(sec); sections.push(sec);
   }
-  const foot = document.createElement("div"); foot.className = "xp-foot"; foot.textContent = t("foot", iso(new Date()));
+  const foot = brandFoot("xp-foot");
   root.append(foot);
   box.append(root);
   return { root, sections };
@@ -1934,6 +1973,7 @@ async function makeFiles() {
   if (fmt === "week") {
     try { await document.fonts.ready; } catch {}
     const safeW = (info.title || t("fileTrip")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileTrip");
+    await waitLogo();
     const box = newStageBox();
     try {
       const roots = buildWeekImages(box), files = [], previews = [];
@@ -1952,7 +1992,8 @@ async function makeFiles() {
   const suffix = range === "all" ? t("fileAll") : t("fileDay", Number(range) + 1);
   try { await document.fonts.ready; } catch {}
   const box = newStageBox();
-  const { root, sections } = buildExport(days, box);
+  await waitLogo();
+  const { root, sections } = buildExport(days, box, fmt === "pdf");
   const snap = (el) => window.html2canvas(el, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
   try {
     if (fmt === "png") {
