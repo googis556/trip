@@ -111,7 +111,11 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .members { color: var(--muted); font-size: 12.5px; margin-top: 4px; overflow-wrap: anywhere; }
 .members b { color: var(--ink); font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.act-sep { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--ink); }
+/* 여행 제목 옆 톱니바퀴 = 여행 설정 */
+.title-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.title-row .trip-title { min-width: 0; }
+.gear { flex: none; width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.gear:hover { background: var(--line-soft); color: var(--ink); }
 .banner { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
 .banner-wrap { padding-block: 0; }
 
@@ -308,7 +312,8 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   /* 버튼은 한 줄로, 넘치면 옆으로 밀어서 */
   .top .actions { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .top .actions::-webkit-scrollbar { display: none; }
-  .top .actions .btn { padding: 6px 10px; font-size: 13px; flex: none; }
+  .top .actions { gap: 6px; }
+  .top .actions .btn { padding: 6px 9px; font-size: 13px; flex: none; }
   .notes { gap: 4px 10px; padding-block: 0 8px; }
   .legend { display: none; }
   .zoom > span { display: none; }
@@ -388,7 +393,12 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   <div id="tripMain" style="display:contents">
     <header class="top gutter">
       <div class="title-wrap">
-        <h2 class="trip-title" id="tripTitle" data-i18n="loading">불러오는 중…</h2>
+        <div class="title-row">
+          <h2 class="trip-title" id="tripTitle" data-i18n="loading">불러오는 중…</h2>
+          <button class="gear" id="settingsBtn" type="button" aria-label="여행 설정" title="여행 설정" data-i18n-aria="settingsBtn" data-i18n-title="settingsBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
         <div class="dates" id="tripDates"></div>
         <div class="members" id="tripMembers"></div>
       </div>
@@ -397,8 +407,6 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
         <button class="btn" id="exportBtn" type="button" data-i18n="exportBtn">이미지·PDF</button>
         <button class="btn" id="shareBtn" type="button" data-i18n="shareBtn">링크 복사</button>
         <button class="btn" id="copyBtn" type="button" data-i18n="copyBtn">텍스트 복사</button>
-        <span class="act-sep" id="actSep" aria-hidden="true"></span>
-        <button class="btn" id="settingsBtn" type="button" data-i18n="settingsBtn">여행 설정</button>
       </div>
     </header>
     <div class="gutter banner-wrap" id="guestBanner" hidden>
@@ -787,6 +795,7 @@ function applyStatic() {
   document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
   const lb = document.getElementById("langBtn"); if (lb) lb.textContent = t("langBtn");
 }
 
@@ -1263,7 +1272,7 @@ function renderTrip() {
     if (names.length) { mem.append(t("coEditors")); const b = document.createElement("b"); b.textContent = names.join(" · "); mem.append(b); }
   }
   board.classList.toggle("editable", canWrite);
-  show("addBtn", canWrite); show("settingsBtn", canWrite); show("actSep", canWrite);
+  show("addBtn", canWrite); show("settingsBtn", canWrite);
   show("guestBanner", !!trip && !me);
 
   const hours = Array.from({ length: 23 }, (_, i) => `<span style="top:calc(var(--hour) * ${i + 1})">${pad(i + 1)}:00</span>`).join("");
