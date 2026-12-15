@@ -98,6 +98,47 @@ a { color: inherit; }
 .trip-card small { color: var(--muted); font-size: 12px; }
 .pill { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; width: fit-content; }
 .empty { color: var(--muted); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 12px; padding: 18px; line-height: 1.6; }
+/* ---------- 밑그림 (달력) ---------- */
+.home-sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.sk-section { margin-top: 28px; }
+.sk-card .places { font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+.sketch { padding-block: 16px 32px; max-width: 920px; width: 100%; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+.sk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sk-title { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 20px; font-weight: 700; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; background: transparent; color: var(--ink); }
+.sk-title:hover, .sk-title:focus { border-color: var(--line-strong); background: var(--surface); outline: none; }
+.sk-summary { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.sk-summary b { color: var(--ink); font-weight: 500; }
+.sk-cal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.sk-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.sk-nav b { font-size: 16px; }
+.sk-nav button { width: 38px; height: 38px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; font-size: 18px; line-height: 1; }
+/* 종이 달력처럼: 칸 사이는 선 하나로만 나눠요 */
+.sk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+.sk-wd { text-align: center; font-size: 12px; color: var(--muted); padding: 6px 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg); }
+.sk-wd.sun, .sk-day.sun .num { color: var(--c-shop); }
+.sk-wd.sat, .sk-day.sat .num { color: var(--c-move); }
+.sk-day { position: relative; min-height: 68px; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: var(--surface); padding: 4px 5px; text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0; cursor: pointer; }
+.sk-day:hover { background: var(--line-soft); }
+.sk-day.other { background: var(--bg); }
+.sk-day.other .num, .sk-day.other .txt { opacity: .5; }
+.sk-day .num { font-size: 12px; font-family: var(--font-mono); color: var(--muted); }
+.sk-day .txt { font-size: 12px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 4px; padding: 2px 4px; }
+.sk-day.today .num { font-weight: 700; color: var(--accent); }
+.sk-day.sel { box-shadow: inset 0 0 0 2px var(--accent); }
+.sk-edit { position: sticky; bottom: max(8px, env(safe-area-inset-bottom, 0px)); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: var(--shadow); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.sk-edit .sel-label { font-size: 13px; font-weight: 700; }
+.sk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sk-chips button { border: 0; border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.sk-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sk-row input { flex: 1 1 160px; min-width: 0; border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 10px; background: var(--bg); }
+.sk-hint { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 560px) {
+  .sk-day { min-height: 54px; padding: 3px; }
+  .sk-day .txt { font-size: 10.5px; padding: 1px 3px; }
+  .sk-title { font-size: 18px; }
+  .sk-row input { flex-basis: 100%; }
+  .sk-row .btn { flex: 1 1 0; justify-content: center; }
+}
 .setup { max-width: 640px; }
 .setup ol { margin: 0; padding-left: 20px; line-height: 1.8; color: var(--muted); }
 .setup code { font-family: var(--font-mono); font-size: 12.5px; background: var(--line-soft); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
@@ -198,7 +239,23 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(10,20,25,.42); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .sheet { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); width: min(440px, 100%); max-height: calc(100% - 32px); overflow-y: auto; overflow-x: hidden; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; }
 .sheet h3 { margin: 0; font-size: 17px; }
-#exportSheet .sheet { width: min(560px, 100%); }
+#exportSheet .sheet, #skShareSheet .sheet { width: min(560px, 100%); }
+/* 스케치 달력 이미지 (항상 밝은 색, 720px → 2배로 찍어서 1440px) */
+.xc { width: 720px; background: #ffffff; color: #13232b; font-family: var(--font-body); padding: 24px 28px 18px; box-sizing: border-box; }
+.xc-top { display: flex; align-items: flex-start; gap: 10px; }
+.xc-top > div:first-child { flex: 1; min-width: 0; }
+.xc-title { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.xc-sub { font-size: 12.5px; color: #5d6f78; margin-top: 3px; }
+.xc-month { font-size: 15px; font-weight: 700; margin: 18px 0 8px; }
+.xc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-left: 1px solid #d9e2e6; border-top: 1px solid #d9e2e6; }
+.xc-wd { text-align: center; font-size: 11.5px; color: #5d6f78; padding: 5px 0; background: #f3f6f7; border-right: 1px solid #d9e2e6; border-bottom: 1px solid #d9e2e6; }
+.xc-wd.sun, .xc-day.sun .num { color: #c0392b; } .xc-wd.sat, .xc-day.sat .num { color: #2f6fd0; }
+.xc-day { min-height: 70px; padding: 4px 5px; border-right: 1px solid #d9e2e6; border-bottom: 1px solid #d9e2e6; display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; min-width: 0; }
+.xc-day.other { background: #f6f8f9; }
+.xc-day.other .num { opacity: .45; }
+.xc-day .num { font-size: 11.5px; font-family: var(--font-mono); color: #5d6f78; }
+.xc-day .txt { font-size: 11.5px; font-weight: 700; border-radius: 4px; padding: 2px 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.xc .xw-foot { margin-top: 12px; }
 .xprev { max-height: 46vh; min-height: 120px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: flex-start; }
 .xprev img { width: 100%; max-width: 420px; height: auto; display: block; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.15); background: #ffffff; }
 .xprev figure { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -380,8 +437,47 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
     </div>
     <div class="trips" id="tripList" style="margin-top:14px"></div>
     <p class="err" id="homeErr"></p>
+    <div class="sk-section">
+      <div class="home-head">
+        <h1 data-i18n="sketches">스케치</h1>
+        <div class="actions"><button class="btn" id="newSketchBtn" type="button" data-i18n="newSketch">+ 새 스케치</button></div>
+      </div>
+      <p class="home-sub" data-i18n="sketchIntro">날짜마다 어디서 지낼지 달력에 대충 적어 두는 곳이에요. 다 되면 ‘일정표로’를 눌러 시간표를 만들어요.</p>
+      <div class="trips" id="sketchList" style="margin-top:12px"></div>
+    </div>
   </div>
 </main>
+
+<!-- 밑그림 (달력) -->
+<section class="sketch gutter" id="sketchView" hidden>
+  <div class="sk-head">
+    <a class="btn sm" href="#" data-i18n="backHome">← 내 여행</a>
+    <input class="sk-title" id="skTitle" maxlength="60" aria-label="스케치 이름" data-i18n-aria="sketchName" autocomplete="off">
+    <button class="btn" id="skShare" type="button" data-i18n="skShare">공유</button>
+    <button class="btn primary" id="skToTrip" type="button" data-i18n="toTimetable">일정표로</button>
+    <button class="btn danger" id="skDelete" type="button" data-i18n="delete">삭제</button>
+  </div>
+  <div class="sk-summary" id="skSummary"></div>
+  <div class="sk-cal">
+    <div class="sk-nav">
+      <button id="skPrev" type="button" aria-label="이전 달" data-i18n-aria="prevMonth">‹</button>
+      <b id="skMonth"></b>
+      <button id="skNext" type="button" aria-label="다음 달" data-i18n-aria="nextMonth">›</button>
+    </div>
+    <div class="sk-grid" id="skGrid"></div>
+  </div>
+  <p class="sk-hint" data-i18n="skHint">날짜를 누르고, 기간이면 끝 날짜까지 누른 다음 어디서 지낼지 적어요. 이동하는 날은 ‘방콕 → 후아힌’처럼 두 곳을 적으면 돼요.</p>
+  <div class="sk-edit" id="skEdit" hidden>
+    <div class="sel-label" id="skSel"></div>
+    <div class="sk-chips" id="skChips"></div>
+    <form class="sk-row" id="skForm">
+      <input id="skText" maxlength="40" autocomplete="off" placeholder="어디? 예: 방콕 / 이동하는 날은 방콕 → 후아힌" data-i18n-ph="skWhere">
+      <button class="btn primary" type="submit" data-i18n="skApply">적용</button>
+      <button class="btn" id="skClear" type="button" data-i18n="skClear">비우기</button>
+      <button class="btn plain" id="skCancel" type="button" data-i18n="cancel">취소</button>
+    </form>
+  </div>
+</section>
 
 <!-- 여행 하나 -->
 <section class="trip" id="tripView" hidden>
@@ -538,6 +634,22 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   </form>
 </div>
 
+<!-- 스케치 공유: 달력 모양 이미지 -->
+<div class="scrim" id="skShareSheet" hidden>
+  <div class="sheet">
+    <h3 data-i18n="skShareTitle">스케치 공유</h3>
+    <p class="sub" data-i18n="skShareSub">달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.</p>
+    <div class="xprev" id="skPrevBox" aria-label="미리보기" data-i18n-aria="preview"></div>
+    <p class="err" id="skShareMsg"></p>
+    <div class="sheet-foot">
+      <div class="spacer"></div>
+      <button class="btn" id="skShareClose" type="button" data-i18n="close">닫기</button>
+      <button class="btn" id="skShareSave" type="button" data-i18n="saveFile">파일로 저장</button>
+      <button class="btn primary" id="skShareGo" type="button" data-i18n="shareFiles" hidden>공유하기</button>
+    </div>
+  </div>
+</div>
+
 <!-- 확인 창 -->
 <div class="scrim" id="confirmSheet" hidden>
   <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody">
@@ -677,6 +789,21 @@ const I18N = {
     fileSaved: (f) => `${f} 파일을 저장했어요. 받는 사람에게 보내 주세요`, fileFail: "여행 파일을 만들지 못했어요. 다시 해보세요.",
     importing: "여행 파일을 불러오는 중…", imported: (n) => `‘${n}’ 여행을 내 여행으로 가져왔어요`,
     importBad: "여행 파일이 아니거나 내용이 망가졌어요. 이 앱에서 공유한 .json 파일을 골라 주세요.", importFail: "여행을 가져오지 못했어요. 잠시 후 다시 해보세요.",
+    sketches: "스케치", newSketch: "+ 새 스케치", newSketchTitle: "새 스케치", sketchName: "스케치 이름",
+    sketchIntro: "날짜마다 어디서 지낼지 달력에 대충 적어 두는 곳이에요. 다 되면 ‘일정표로’를 눌러 시간표를 만들어요.",
+    noSketches: "아직 스케치가 없어요. ‘+ 새 스케치’를 눌러 달력에 날짜별 장소를 대충 적어 보세요.",
+    backHome: "← 내 여행", toTimetable: "일정표로", prevMonth: "이전 달", nextMonth: "다음 달",
+    skHint: "날짜를 누르고, 기간이면 끝 날짜까지 누른 다음 어디서 지낼지 적어요. 이동하는 날은 ‘방콕 → 후아힌’처럼 두 곳을 적으면 돼요.", skWhere: "어디? 예: 방콕 / 이동하는 날은 방콕 → 후아힌", skApply: "적용", skClear: "비우기",
+    monthLabel: (y, m) => `${y}년 ${m}월`, skSel: (a, b, n) => n > 1 ? `${a} ~ ${b} · ${n}일` : a, skSelMore: " · 끝 날짜를 누르면 기간으로 정해요",
+    skEmpty: "아직 비어 있어요. 날짜를 눌러 시작하세요.", skPlaces: (list) => list.map(([p, n]) => `${p} ${n}일`).join(" · "),
+    skDelQ: (n) => `‘${n}’ 스케치를 삭제할까요?`, skDelBody: "이 스케치로 이미 만든 일정표는 지워지지 않아요.", skDeleted: "스케치를 삭제했어요",
+    skToQ: (n) => `‘${n}’ 스케치로 일정표를 만들까요?`,
+    skToBody: (r) => `${r} 일정표가 새로 만들어져요. 장소가 하나인 날은 08:00~10:00에 그 장소가, 두 곳인 날은 12:00~14:00 이동과 14:00~16:00 도착한 장소가 들어가요. 스케치는 그대로 남아요.`,
+    skToOk: "만들기", skNeedDays: "달력에 장소를 하나 이상 적어야 일정표를 만들 수 있어요.", skTooLong: `일정표는 최대 ${MAX_DAYS}일까지 만들 수 있어요. 스케치 기간을 줄여 주세요.`,
+    skMade: "스케치로 일정표를 만들었어요", skSaveFail: "스케치를 저장하지 못했어요. 인터넷 연결을 확인하세요.", skMissing: "스케치를 찾을 수 없어요",
+    skCreateFail: "스케치를 만들지 못했어요. 잠시 후 다시 해보세요.", skMakeFail: "일정표를 만들지 못했어요. 잠시 후 다시 해보세요.",
+    autoStay: (p) => `${p} 숙소`, autoMove: (a, b) => `${a} → ${b}`,
+    skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
     photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
     photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoPreparing: "사진을 준비하는 중… (아이폰 사진은 몇 초 걸릴 수 있어요)",
     photoBad: "이 파일은 사진으로 읽을 수 없어요. 사진첩에서 다른 사진을 고르거나, 휴대폰에서 스크린샷을 찍어 넣어 보세요.",
@@ -777,6 +904,21 @@ const I18N = {
     fileSaved: (f) => `Saved ${f}. Send it to the other person.`, fileFail: "Couldn't make the trip file. Try again.",
     importing: "Opening the trip file…", imported: (n) => `“${n}” added to your trips`,
     importBad: "That isn't a trip file, or it's damaged. Choose a .json file shared from this app.", importFail: "Couldn't import the trip. Try again in a moment.",
+    sketches: "Outlines", newSketch: "+ New outline", newSketchTitle: "New outline", sketchName: "Outline name",
+    sketchIntro: "Rough out where you'll be each day on a calendar. When it looks right, tap ‘To timetable’ to build the schedule.",
+    noSketches: "No outlines yet. Tap ‘+ New outline’ and jot down where you'll be on each day.",
+    backHome: "← My trips", toTimetable: "To timetable", prevMonth: "Previous month", nextMonth: "Next month",
+    skHint: "Tap a day (and an end day for a range), then type where you'll be. For a travel day, enter two places like ‘Bangkok → Hua Hin’.", skWhere: "Where? e.g. Bangkok / travel day: Bangkok → Hua Hin", skApply: "Apply", skClear: "Clear",
+    monthLabel: (y, m) => `${MON[m - 1]} ${y}`, skSel: (a, b, n) => n > 1 ? `${a} – ${b} · ${n} days` : a, skSelMore: " · tap an end day for a range",
+    skEmpty: "Empty so far. Tap a day to start.", skPlaces: (list) => list.map(([p, n]) => `${p} ${n}d`).join(" · "),
+    skDelQ: (n) => `Delete the outline “${n}”?`, skDelBody: "Timetables already made from it are kept.", skDeleted: "Outline deleted",
+    skToQ: (n) => `Make a timetable from “${n}”?`,
+    skToBody: (r) => `A new trip for ${r} is created. Days with one place get it at 08:00–10:00; travel days get the move at 12:00–14:00 and the new place at 14:00–16:00. The outline stays as it is.`,
+    skToOk: "Make it", skNeedDays: "Add at least one place on the calendar first.", skTooLong: `A timetable can be up to ${MAX_DAYS} days. Shorten the outline.`,
+    skMade: "Timetable made from the outline", skSaveFail: "Couldn't save the outline. Check your internet connection.", skMissing: "Outline not found",
+    skCreateFail: "Couldn't create the outline. Try again in a moment.", skMakeFail: "Couldn't make the timetable. Try again in a moment.",
+    autoStay: (p) => `${p} stay`, autoMove: (a, b) => `${a} → ${b}`,
+    skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
     photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
     photoMax: "An event can have up to 4 photos.", photoPreparing: "Preparing photos… (iPhone photos can take a few seconds)",
     photoBad: "This file couldn't be read as a photo. Pick another photo, or take a screenshot of it and add that.",
@@ -872,7 +1014,7 @@ function copyText(text, okMsg, title) {
   const fallback = () => { $("copyTitle").textContent = title; $("copyText").value = text; $("copySheet").hidden = false; setTimeout(() => $("copyText").select(), 30); };
   try { navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback); } catch { fallback(); }
 }
-function closeSheets() { ["editor", "settings", "copySheet", "authSheet", "exportSheet", "nameSheet"].forEach((id) => show(id, false)); }
+function closeSheets() { ["editor", "settings", "copySheet", "authSheet", "exportSheet", "nameSheet", "skShareSheet"].forEach((id) => show(id, false)); }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheets(); });
 document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("pointerdown", (e) => { if (e.target === s) s.hidden = true; }));
 $("copyClose").onclick = () => show("copySheet", false);
@@ -1016,7 +1158,10 @@ function stopSubs() { unsubs.forEach((u) => u()); unsubs = []; }
 function route() {
   stopSubs(); closeSheets(); drag = null;
   const id = location.hash.slice(1);
-  if (/^[a-z0-9]{12,40}$/.test(id)) openTrip(id); else openHome();
+  show("sketchView", false);
+  if (/^[a-z0-9]{12,40}$/.test(id)) openTrip(id);
+  else if (/^s-[a-z0-9]{12,40}$/.test(id) && me) openSketch(id.slice(2));
+  else openHome();
 }
 window.addEventListener("hashchange", route);
 
@@ -1054,6 +1199,25 @@ function openHome() {
       list.append(card);
     }
   }, (err) => { console.error(err); $("homeErr").textContent = t("listFail"); }));
+  // 밑그림 목록 (나만 보는 것)
+  const skList = $("sketchList"); skList.innerHTML = `<div class="empty">${t("loading")}</div>`;
+  unsubs.push(F.onSnapshot(F.query(F.collection(fs, "sketches"), F.where("ownerId", "==", me.uid)), (snap) => {
+    const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    skList.textContent = "";
+    if (!rows.length) { const e = document.createElement("div"); e.className = "empty"; e.textContent = t("noSketches"); skList.append(e); return; }
+    for (const r of rows) {
+      const cells = cleanCells(r.cells), info2 = sketchInfo(cells);
+      const card = document.createElement("div"); card.className = "trip-card sk-card";
+      const a = document.createElement("a"); a.href = "#s-" + r.id;
+      const b = document.createElement("b"); b.textContent = str(r.title || t("newSketchTitle"), 60);
+      a.append(b);
+      if (info2) {
+        const d = document.createElement("div"); d.className = "dates"; d.textContent = rangeText(info2.first, info2.days); a.append(d);
+        const pl = document.createElement("div"); pl.className = "places"; pl.textContent = info2.route.join(" → "); a.append(pl);
+      } else { const sm = document.createElement("small"); sm.textContent = t("skEmpty"); a.append(sm); }
+      card.append(a); skList.append(card);
+    }
+  }, (err) => { console.error(err); skList.textContent = ""; }));
 }
 // ---------- 내 여행 카드 메뉴 (⋮) ----------
 function closeCardMenus() {
@@ -1177,6 +1341,245 @@ async function deleteTripFromHome(r) {
     toast(t("tripDeleted"));
   } catch (ex) { console.error(ex); toast(t("deleteFail")); }
 }
+
+// ---------- 밑그림: 달력에 날짜별 장소를 대충 적고, "일정표로"로 여행 일정표를 만들어요 ----------
+// sketches/<id>: { ownerId, title, cells: { "YYYY-MM-DD": "방콕" }, createdAt, updatedAt } — 만든 사람만 보고 고쳐요
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SK_COLORS = [["#dbe9fb", "#2f6fd0"], ["#dff3ec", "#0b8a73"], ["#fcebdc", "#c8641a"], ["#ece6fa", "#6f4fc4"], ["#fae3ee", "#bf3d77"], ["#fff3cd", "#a27500"], ["#e3f1fb", "#1f7fa6"], ["#e9eef0", "#5b6b73"]];
+const isoOf = (y, m, d) => iso(new Date(y, m, d));
+const parseIso = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const dayDiff = (a, b) => Math.round((Date.UTC(...b.split("-").map((x, i) => i === 1 ? x - 1 : +x)) - Date.UTC(...a.split("-").map((x, i) => i === 1 ? x - 1 : +x))) / 86400000);
+const addDays = (s, n) => { const d = parseIso(s); return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); };
+function cleanCells(c) {
+  const out = {};
+  if (c && typeof c === "object") for (const [k, v] of Object.entries(c)) if (DATE_RE.test(k) && typeof v === "string" && v.trim()) out[k] = v.trim().slice(0, 30);
+  return out;
+}
+// 기간, 장소별 일수, 장소 순서(→), 장소 색
+// 하루에 장소는 최대 2곳: "방콕" 또는 이동하는 날 "방콕 → 후아힌" (→ -> > / , ~ 로 구분)
+const placesOf = (v) => String(v || "").split(/\s*(?:→|->|>|\/|,|~)\s*/).map((x) => x.trim()).filter(Boolean).slice(0, 2);
+const joinPlaces = (ps) => ps.join(" → ");
+function sketchInfo(cells) {
+  const dates = Object.keys(cells).sort(); if (!dates.length) return null;
+  const first = dates[0], last = dates[dates.length - 1], days = dayDiff(first, last) + 1;
+  const count = new Map(), route = [], colors = new Map();
+  for (const d of dates) for (const p of placesOf(cells[d])) {
+    count.set(p, (count.get(p) || 0) + 1);
+    if (route[route.length - 1] !== p) route.push(p);
+    if (!colors.has(p)) colors.set(p, SK_COLORS[colors.size % SK_COLORS.length]);
+  }
+  return { first, last, days, count: [...count.entries()], route, colors };
+}
+let sk = null, skId = null, skMonth = null, skSelA = null, skSelB = null;
+function openSketch(id) {
+  skId = id; sk = null; skSelA = skSelB = null;
+  show("homeView", false); show("tripView", false); show("sketchView"); show("skEdit", false);
+  $("skSummary").textContent = t("loading"); $("skGrid").textContent = "";
+  unsubs.push(F.onSnapshot(F.doc(fs, "sketches", id), (snap) => {
+    if (!snap.exists()) { $("skSummary").textContent = t("skMissing"); $("skGrid").textContent = ""; return; }
+    const first = !sk;
+    sk = { ...snap.data(), cells: cleanCells(snap.data().cells) };
+    if (document.activeElement !== $("skTitle")) $("skTitle").value = str(sk.title || t("newSketchTitle"), 60);
+    document.title = `${$("skTitle").value} · ${t("brand")}`;
+    if (first) { const inf = sketchInfo(sk.cells); const base = inf ? parseIso(inf.first) : new Date(); skMonth = new Date(base.getFullYear(), base.getMonth(), 1); }
+    renderSketch();
+  }, (err) => { console.error(err); $("skSummary").textContent = t("skMissing"); }));
+}
+function renderSketch() {
+  if (!sk) return;
+  const inf = sketchInfo(sk.cells);
+  const sum = $("skSummary"); sum.textContent = "";
+  if (inf) { const b = document.createElement("b"); b.textContent = rangeText(inf.first, inf.days); sum.append(b, " · " + t("skPlaces", inf.count)); }
+  else sum.textContent = t("skEmpty");
+  $("skMonth").textContent = t("monthLabel", skMonth.getFullYear(), skMonth.getMonth() + 1);
+  const grid = $("skGrid"); grid.textContent = "";
+  for (let i = 0; i < 7; i++) { const h = document.createElement("div"); h.className = "sk-wd" + (i === 0 ? " sun" : i === 6 ? " sat" : ""); h.textContent = wd(i); grid.append(h); }
+  const y = skMonth.getFullYear(), m = skMonth.getMonth();
+  const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  const weeks = Math.ceil((new Date(y, m, 1).getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  const todayIso = iso(new Date());
+  const [sa, sb] = skSelA ? (skSelB ? [skSelA, skSelB].sort() : [skSelA, skSelA]) : [null, null];
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), key = iso(d);
+    const btn = document.createElement("button"); btn.type = "button"; btn.dataset.date = key;
+    btn.className = "sk-day" + (d.getMonth() !== m ? " other" : "") + (d.getDay() === 0 ? " sun" : d.getDay() === 6 ? " sat" : "") + (key === todayIso ? " today" : "") + (sa && key >= sa && key <= sb ? " sel" : "");
+    const num = document.createElement("span"); num.className = "num"; num.textContent = d.getDate();
+    btn.append(num);
+    const ps = placesOf(sk.cells[key]);
+    for (const p of ps) { const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = p; const [bg, fg] = inf.colors.get(p); tx.style.background = bg; tx.style.color = fg; btn.append(tx); }
+    if (ps.length) btn.title = joinPlaces(ps);
+    grid.append(btn);
+  }
+  renderSkEdit();
+}
+function renderSkEdit() {
+  if (!skSelA) { show("skEdit", false); return; }
+  show("skEdit");
+  const [a, b] = skSelB ? [skSelA, skSelB].sort() : [skSelA, skSelA];
+  const n = dayDiff(a, b) + 1, da = parseIso(a), db = parseIso(b);
+  $("skSel").textContent = t("skSel", t("mdw", da, wd(da.getDay())), t("mdw", db, wd(db.getDay())), n) + (skSelB ? "" : t("skSelMore"));
+  const inf = sketchInfo(sk.cells), chips = $("skChips"); chips.textContent = "";
+  if (inf) for (const [p] of inf.count) {
+    const c = document.createElement("button"); c.type = "button"; c.textContent = p;
+    const [bg, fg] = inf.colors.get(p); c.style.background = bg; c.style.color = fg;
+    c.onclick = () => applySketch(p); chips.append(c);
+  }
+}
+$("skGrid").addEventListener("click", (e) => {
+  const btn = e.target.closest(".sk-day"); if (!btn || !sk) return;
+  const key = btn.dataset.date;
+  if (!skSelA || skSelB) { skSelA = key; skSelB = null; $("skText").value = sk.cells[key] || ""; }
+  else { skSelB = key; }
+  renderSketch();
+  if (!skSelB || skSelA === skSelB) setTimeout(() => $("skText").focus({ preventScroll: true }), 30);
+});
+async function saveSketch(patch) {
+  try { await F.updateDoc(F.doc(fs, "sketches", skId), { ...patch, updatedAt: Date.now() }); return true; }
+  catch (ex) { console.error(ex); toast(t("skSaveFail")); return false; }
+}
+async function applySketch(text) {
+  if (!skSelA) return;
+  const [a, b] = skSelB ? [skSelA, skSelB].sort() : [skSelA, skSelA];
+  const cells = { ...sk.cells }, v = joinPlaces(placesOf(text)).slice(0, 30);
+  for (let k = a; k <= b; k = addDays(k, 1)) { if (v) cells[k] = v; else delete cells[k]; }
+  sk.cells = cells; skSelA = skSelB = null; $("skText").value = "";
+  renderSketch();
+  await saveSketch({ cells });
+}
+$("skForm").addEventListener("submit", (e) => { e.preventDefault(); applySketch($("skText").value); });
+$("skClear").onclick = () => applySketch("");
+$("skCancel").onclick = () => { skSelA = skSelB = null; renderSketch(); };
+$("skPrev").onclick = () => { skMonth = new Date(skMonth.getFullYear(), skMonth.getMonth() - 1, 1); renderSketch(); };
+$("skNext").onclick = () => { skMonth = new Date(skMonth.getFullYear(), skMonth.getMonth() + 1, 1); renderSketch(); };
+$("skTitle").addEventListener("change", () => { const v = $("skTitle").value.trim().slice(0, 60) || t("newSketchTitle"); $("skTitle").value = v; saveSketch({ title: v }); });
+$("newSketchBtn").onclick = async () => {
+  if (!me) return openAuth("login");
+  const id = randomId();
+  $("newSketchBtn").disabled = true;
+  try {
+    await F.setDoc(F.doc(fs, "sketches", id), { ownerId: me.uid, title: t("newSketchTitle"), cells: {}, createdAt: Date.now(), updatedAt: Date.now() });
+    location.hash = "s-" + id;
+    setTimeout(() => { $("skTitle").focus(); $("skTitle").select(); }, 400);
+  } catch (ex) { console.error(ex); toast(t("skCreateFail")); }
+  finally { $("newSketchBtn").disabled = false; }
+};
+$("skDelete").onclick = async () => {
+  if (!sk) return;
+  if (!await confirmBox({ title: t("skDelQ", $("skTitle").value), body: t("skDelBody"), ok: t("delete"), danger: true })) return;
+  try { stopSubs(); await F.deleteDoc(F.doc(fs, "sketches", skId)); toast(t("skDeleted")); location.hash = ""; }
+  catch (ex) { console.error(ex); toast(t("skSaveFail")); route(); }
+};
+// ---------- 스케치 공유: 달력 모양 이미지 (스케치 기간의 달마다 하나씩, 위아래로) ----------
+function buildSketchImage(box) {
+  const inf = sketchInfo(sk.cells);
+  const root = document.createElement("div"); root.className = "xc";
+  const top = document.createElement("div"); top.className = "xc-top";
+  const left = document.createElement("div");
+  const ti = document.createElement("div"); ti.className = "xc-title"; ti.textContent = $("skTitle").value || t("newSketchTitle");
+  const sub = document.createElement("div"); sub.className = "xc-sub";
+  sub.textContent = inf ? `${rangeText(inf.first, inf.days)} · ${inf.route.join(" → ")}` : t("skEmpty");
+  left.append(ti, sub); top.append(left, brandRow("xw-brand")); root.append(top);
+  const months = [];
+  if (inf) { let m = new Date(parseIso(inf.first).getFullYear(), parseIso(inf.first).getMonth(), 1); const end = parseIso(inf.last); while (m <= end) { months.push(m); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); } }
+  else months.push(skMonth);
+  for (const mo of months) {
+    const y = mo.getFullYear(), m = mo.getMonth();
+    const h = document.createElement("div"); h.className = "xc-month"; h.textContent = t("monthLabel", y, m + 1); root.append(h);
+    const grid = document.createElement("div"); grid.className = "xc-grid";
+    for (let i = 0; i < 7; i++) { const w = document.createElement("div"); w.className = "xc-wd" + (i === 0 ? " sun" : i === 6 ? " sat" : ""); w.textContent = wd(i); grid.append(w); }
+    const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+    const weeks = Math.ceil((new Date(y, m, 1).getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+    for (let i = 0; i < weeks * 7; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), key = iso(d);
+      const cell = document.createElement("div"); cell.className = "xc-day" + (d.getMonth() !== m ? " other" : "") + (d.getDay() === 0 ? " sun" : d.getDay() === 6 ? " sat" : "");
+      const num = document.createElement("span"); num.className = "num"; num.textContent = d.getDate(); cell.append(num);
+      if (d.getMonth() === m) for (const p of placesOf(sk.cells[key])) { const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = p; const [bg, fg] = inf.colors.get(p); tx.style.background = bg; tx.style.color = fg; cell.append(tx); }
+      grid.append(cell);
+    }
+    root.append(grid);
+  }
+  root.append(brandFoot("xw-foot"));
+  box.append(root);
+  return root;
+}
+let skFile = null, skPrevUrl = "";
+$("skShare").onclick = async () => {
+  if (!sk) return;
+  skFile = null; if (skPrevUrl) { URL.revokeObjectURL(skPrevUrl); skPrevUrl = ""; }
+  const box = $("skPrevBox"); box.innerHTML = `<span class="wait">${t("previewMaking")}</span>`;
+  const msg = $("skShareMsg"); msg.classList.remove("ok"); msg.textContent = "";
+  $("skShareSave").disabled = $("skShareGo").disabled = true; show("skShareGo", canShareFiles);
+  show("skShareSheet");
+  const stage = newStageBox();
+  try {
+    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+    try { await document.fonts.ready; } catch {}
+    await waitLogo();
+    const root = buildSketchImage(stage);
+    const canvas = await window.html2canvas(root, { scale: 2, backgroundColor: "#ffffff", logging: false });
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+    const safe = ($("skTitle").value || t("fileSketch")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileSketch");
+    skFile = new File([blob], `${safe}-${t("fileSketch")}.png`, { type: "image/png" });
+    skPrevUrl = URL.createObjectURL(blob);
+    box.textContent = ""; const img = document.createElement("img"); img.src = skPrevUrl; img.alt = t("preview"); box.append(img);
+    msg.classList.add("ok"); msg.textContent = `${skFile.name} · ${Math.round(skFile.size / 1024)}KB`;
+    $("skShareSave").disabled = $("skShareGo").disabled = false;
+  } catch (ex) { console.error(ex); box.innerHTML = `<span class="wait">${t("previewFail")}</span>`; msg.textContent = t("previewFailHint"); }
+  finally { stage.remove(); }
+};
+$("skShareClose").onclick = () => show("skShareSheet", false);
+$("skShareGo").onclick = async () => {
+  if (!skFile) return;
+  try { await navigator.share({ files: [skFile], title: skFile.name }); $("skShareMsg").textContent = t("shared"); }
+  catch (ex) { if (ex.name !== "AbortError") { console.warn(ex); $("skShareMsg").textContent = t("shareFail"); } }
+};
+$("skShareSave").onclick = () => {
+  if (!skFile) return;
+  const url = URL.createObjectURL(skFile); const a = document.createElement("a"); a.href = url; a.download = skFile.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $("skShareMsg").classList.add("ok"); $("skShareMsg").textContent = t("savedFile", skFile.name);
+};
+
+// "일정표로": 밑그림 기간으로 새 여행을 만들고, 날짜 머리에 장소, 장소별 숙소·이동 일정을 대충 넣어요
+//  - 숙소: 그 장소 첫날 15:00 체크인 ~ 떠나는 날 11:00 체크아웃 (여행 마지막 날 밤은 없음)
+//  - 이동: 장소가 바뀌는 날 11:00~14:00 "방콕 → 후아힌"
+$("skToTrip").onclick = async () => {
+  if (!sk) return;
+  const inf = sketchInfo(sk.cells);
+  if (!inf) return toast(t("skNeedDays"));
+  if (inf.days > MAX_DAYS) return toast(t("skTooLong"));
+  const title = $("skTitle").value.trim().slice(0, 60) || t("newSketchTitle");
+  if (!await confirmBox({ title: t("skToQ", title), body: t("skToBody", rangeText(inf.first, inf.days)), ok: t("skToOk") })) return;
+  $("skToTrip").disabled = true;
+  try {
+    // 장소가 하나인 날: 08:00~10:00 그 장소 / 두 곳인 날: 08:00~10:00 떠나는 곳, 12:00~14:00 이동, 14:00~16:00 도착한 곳
+    const outline = {}, evs = [];
+    for (let d = 0; d < inf.days; d++) {
+      const ps = placesOf(sk.cells[addDays(inf.first, d)]);
+      if (!ps.length) continue;
+      outline[d] = joinPlaces(ps);
+      evs.push({ title: ps[0], cat: "etc", day: d, start: 8 * 60, end: 10 * 60 });
+      if (ps.length === 2) {
+        evs.push({ title: t("autoMove", ps[0], ps[1]), cat: "move", day: d, start: 12 * 60, end: 14 * 60 });
+        evs.push({ title: ps[1], cat: "etc", day: d, start: 14 * 60, end: 16 * 60 });
+      }
+    }
+    const id = randomId();
+    await F.setDoc(tripRef(id), {
+      title, start: inf.first, days: inf.days, outline,
+      ownerId: me.uid, members: { [me.uid]: myName }, memberIds: [me.uid],
+      createdAt: Date.now(), updatedAt: Date.now(),
+    });
+    for (let i = 0; i < evs.length; i += 400) {
+      const batch = F.writeBatch(fs);
+      for (const e of evs.slice(i, i + 400)) batch.set(F.doc(fs, "trips", id, "events", randomId(12)), { ...clampEv({ ...e, place: "", memo: "", createdBy: me.uid, createdByName: myName, updatedBy: me.uid, updatedByName: myName }), updatedAt: Date.now() });
+      await batch.commit();
+    }
+    toast(t("skMade"));
+    location.hash = id;
+  } catch (ex) { console.error(ex); toast(ex && ex.code === "permission-denied" ? t("noPermission") : t("skMakeFail")); }
+  finally { $("skToTrip").disabled = false; }
+};
 
 $("newTripBtn").onclick = async () => {
   if (!me) return openAuth("login");
@@ -1314,7 +1717,8 @@ function renderTrip() {
         ghost = `<div class="ghost" style="top:calc(var(--hour) * ${s / 60});height:calc(var(--hour) * ${(en - s) / 60})">${txt}</div>`;
       }
     }
-    html += `<div class="col"><div class="head${wk ? " weekend" : ""}"><b>${t("dayN", d + 1)}</b><small>${t("headDate", dt, wd(dt.getDay()))}</small></div><div class="body" data-day="${d}">${evHtml}${ghost}</div></div>`;
+    const olPlace = trip && trip.outline && typeof trip.outline[d] === "string" ? trip.outline[d] : "";
+html += `<div class="col"><div class="head${wk ? " weekend" : ""}"><b>${t("dayN", d + 1)}${olPlace ? ` · ${esc(olPlace)}` : ""}</b><small>${t("headDate", dt, wd(dt.getDay()))}</small></div><div class="body" data-day="${d}">${evHtml}${ghost}</div></div>`;
   }
   if (trip && !events.size && canWrite && !drag) html += `<div class="empty-hint">${t("emptyHint")}</div>`;
   board.innerHTML = html;

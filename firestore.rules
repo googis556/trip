@@ -39,14 +39,29 @@ service cloud.firestore {
         && d.updatedBy == request.auth.uid;
     }
 
+    // 밑그림: 만든 사람만 보고 고쳐요
+    function validSketch(d) {
+      return d.keys().hasOnly(['ownerId', 'title', 'cells', 'createdAt', 'updatedAt'])
+        && d.ownerId == request.auth.uid
+        && d.title is string && d.title.size() <= 60
+        && d.cells is map && d.cells.size() <= 400;
+    }
+    match /sketches/{sketchId} {
+      allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn() && sketchId.matches('^[a-z0-9]{12,40}$') && validSketch(request.resource.data);
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid && validSketch(request.resource.data);
+    }
+
     match /trips/{tripId} {
       allow get: if tripId.size() >= 12;
       allow list: if signedIn() && request.auth.uid in resource.data.memberIds;
 
       // 새 여행: 만든 사람이 유일한 편집자
       allow create: if signedIn() && tripId.size() >= 12
-        && request.resource.data.keys().hasOnly(['title', 'start', 'days', 'ownerId', 'members', 'memberIds', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['title', 'start', 'days', 'ownerId', 'members', 'memberIds', 'createdAt', 'updatedAt', 'outline'])
         && validInfo(request.resource.data)
+        // outline: 밑그림에서 만든 날짜별 장소 { "0": "방콕", ... }
+        && (!('outline' in request.resource.data) || (request.resource.data.outline is map && request.resource.data.outline.size() <= 60))
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.memberIds == [request.auth.uid]
         && request.resource.data.members.keys().hasOnly([request.auth.uid])
