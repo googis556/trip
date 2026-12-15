@@ -159,6 +159,13 @@ body.phone-nav .bar .account, body.phone-nav .bar #langBtn { display: none; }
 .sk-viewseg { margin: 10px 0 8px; }
 .sk-mapbox { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
 .sk-map { height: min(62vh, 560px); border-radius: 8px; overflow: hidden; background: #dfe9ec; z-index: 0; }
+/* 휴대폰을 가로로 눕히면 화면 높이가 낮아서, 지도를 거의 화면 높이만큼 크게 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .sk-map { height: calc(100vh - 20px); height: calc(100dvh - 20px); }
+  .sheet.tm-sheet { display: block; height: 100%; overflow-y: auto; }
+  .sheet.tm-sheet .tm-map { height: calc(100vh - 40px); height: calc(100dvh - 40px); margin-block: 8px; }
+  .sheet.tm-sheet .tm-list { max-height: none; }
+}
 .sk-map-status { font-size: 12.5px; color: var(--muted); padding: 6px 4px 0; }
 .sk-map-status:empty, .sk-map-miss:empty { display: none; }
 .sk-map-miss { font-size: 13px; padding: 6px 4px 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -1813,12 +1820,20 @@ $("skViewSeg").addEventListener("change", (e) => {
   document.querySelector(".sk-hint").hidden = skView === "map";
   if (skView === "map") { skSelA = skSelB = null; show("skEdit", false); renderSkMap(); }
 });
+let skFit = null, skFitting = false;
+function skDoFit() {
+  skFitting = true;
+  try { if (skFit.length === 1) skMap.setView(skFit[0], 9, { animate: false }); else skMap.fitBounds(skFit, { padding: [40, 40], maxZoom: 10, animate: false }); } finally { skFitting = false; }
+}
 async function renderSkMap() {
   if (skView !== "map" || !sk) return;
   const inf = sketchInfo(sk.cells), status = $("skMapStatus"), miss = $("skMapMiss");
   try { await loadLeaflet(); } catch (ex) { console.error(ex); status.textContent = t("skMapFail"); return; }
   if (!skMap) {
     skMap = L.map("skMap", { zoomControl: true, worldCopyJump: true, zoomSnap: 0, zoomDelta: 0.5, wheelPxPerZoomLevel: 140, wheelDebounceTime: 20 }).setView([30, 120], 3);
+    // 화면을 돌리거나 크기가 바뀌면 다시 맞춰요 (직접 움직였으면 그대로)
+    skMap.on("dragstart zoomstart", () => { if (!skFitting) skFit = null; });
+    if (window.ResizeObserver) { let lw = 0, lh = 0; new ResizeObserver(() => { const el = $("skMap"); if (el.clientWidth === lw && el.clientHeight === lh) return; lw = el.clientWidth; lh = el.clientHeight; skMap.invalidateSize(); if (skFit) skDoFit(); }).observe($("skMap")); }
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(skMap);
     skMapLayer = L.layerGroup().addTo(skMap);
     // 오른쪽 위: 지도 위 차 거리·시간 라벨 켜고 끄기 (이 기기에 기억)
@@ -1869,7 +1884,7 @@ function drawSkMap(inf, places, geo) {
     pts.push(g);
   }
   drawSkLegs(inf, geo);
-  if (key !== skMapKey && pts.length) { if (pts.length === 1) skMap.setView(pts[0], 9); else skMap.fitBounds(pts, { padding: [40, 40], maxZoom: 10 }); }
+  if (key !== skMapKey && pts.length) { skFit = pts; skDoFit(); }
   skMapKey = key;
   const lost = places.filter((p) => !Array.isArray(geo[p]));
   miss.textContent = "";
