@@ -260,6 +260,11 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .members { color: var(--muted); font-size: 12.5px; margin-top: 4px; overflow-wrap: anywhere; }
 .members b { color: var(--ink); font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 지도 버튼: 시간 간격 오른쪽에 줄 하나 긋고 넓게 (휴대폰은 위 버튼 줄에) */
+.act-sep { width: 1px; height: 22px; background: var(--line-strong); margin: 0 2px; }
+.btn.map-btn { gap: 5px; color: var(--ink); }
+.btn.map-btn svg { width: 14px; height: 14px; }
+.btn.map-btn-m { display: none; }
 /* 여행 제목 옆 톱니바퀴 = 여행 설정 */
 .title-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .title-row .trip-title { min-width: 0; }
@@ -493,6 +498,11 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   .top .actions::-webkit-scrollbar { display: none; }
   .top .actions { gap: 6px; }
   .top .actions .btn { padding: 6px 9px; font-size: 13px; flex: none; }
+  /* 휴대폰은 위 버튼 줄의 이미지·PDF 옆에 */
+  .notes .act-sep, .notes .map-btn { display: none; }
+  .btn.map-btn-m { display: inline-flex; order: 3; }
+  .top .actions > * { order: 5; }
+  #addBtn { order: 1; } #exportBtn { order: 2; } #mapBtnM { order: 3; }
   .notes { gap: 4px 10px; padding-block: 0 8px; }
   .legend { display: none; }
   .zoom > span { display: none; }
@@ -638,9 +648,9 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
       <div class="actions">
         <button class="btn primary" id="addBtn" type="button" data-i18n="addBtn">+ 일정 추가</button>
         <button class="btn" id="exportBtn" type="button" data-i18n="exportBtn">이미지·PDF</button>
-        <button class="btn" id="mapBtn" type="button" data-i18n="mapBtn">지도</button>
         <button class="btn" id="shareBtn" type="button" data-i18n="shareBtn">링크 복사</button>
         <button class="btn" id="copyBtn" type="button" data-i18n="copyBtn">텍스트 복사</button>
+        <button class="btn map-btn-m" id="mapBtnM" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-i18n="mapBtn">지도</span></button>
       </div>
     </header>
     <div class="gutter banner-wrap" id="guestBanner" hidden>
@@ -655,6 +665,8 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
         <label><input type="radio" name="zoom" value="80" id="zoom80"><span data-i18n="zoomWide">넓게</span></label>
         <label><input type="radio" name="zoom" value="120" id="zoom120"><span data-i18n="zoomWider">아주 넓게</span></label>
       </div></div>
+      <span class="act-sep" aria-hidden="true"></span>
+      <button class="btn sm map-btn" id="mapBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-i18n="mapBtn">지도</span></button>
       <div class="status" id="status" data-i18n="loading">불러오는 중…</div>
     </div>
     <div class="board-wrap" id="boardWrap">
@@ -1941,7 +1953,7 @@ function tmPoints() {
   }
   return out.sort((a, b) => a.e.day - b.e.day || a.e.start - b.e.start);
 }
-$("mapBtn").onclick = () => { tmDay = -1; tmKey = ""; show("tripMapSheet"); renderTripMap(); };
+$("mapBtn").onclick = $("mapBtnM").onclick = () => { tmDay = -1; tmKey = ""; show("tripMapSheet"); renderTripMap(); };
 $("tmClose").onclick = () => { show("tripMapSheet", false); tmSeq++; };
 function tmDayChips() {
   const box = $("tmDays"); box.textContent = "";
