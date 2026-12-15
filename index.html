@@ -2038,10 +2038,17 @@ function tmDoFit() {
 }
 function drawTripMap(all, geo) {
   const seq = ++tmSeq, list = $("tmList"), status = $("tmStatus");
-  const pts = tmDay < 0 ? all : all.filter((p) => p.e.day === tmDay);
+  // 하루를 고르면 전날부터 이어지는 일정(숙소 등)도 그날 맨 앞에 넣어요
+  const pts = tmDay < 0 ? all : all.flatMap((p) => {
+    if (p.e.day === tmDay) return [{ ...p, key: p.e.start }];
+    if (tmDay < p.e.day) return [];
+    const endHere = p.e.end - (tmDay - p.e.day) * 1440;
+    if (endHere <= 0) return [];
+    return [{ ...p, d: tmDay, key: endHere >= 1440 ? -2 : -1, lab: endHere >= 1440 ? t("contAllDay") : t("cont", hhmm(endHere)) }];
+  }).sort((a, b) => a.key - b.key || a.e.start - b.e.start);
   const key = JSON.stringify([tmDay, pts.map((p) => [p.q, geo[p.q]])]);
   tmLayer.clearLayers(); list.textContent = "";
-  const byDay = new Map(); for (const p of pts) { if (!byDay.has(p.e.day)) byDay.set(p.e.day, []); byDay.get(p.e.day).push(p); }
+  const byDay = new Map(); for (const p of pts) { const d = p.d ?? p.e.day; if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(p); }
   const ll = [];
   const legsTodo = [];
   let flyKm = 0;
@@ -2052,7 +2059,7 @@ function drawTripMap(all, geo) {
       const g = geo[p.q], cat = CATS.find((c) => c.id === p.e.cat) || CATS[CATS.length - 1], n = i + 1;
       const label = tmDay < 0 ? `${d + 1}-${n}` : String(n);
       const it = document.createElement("div"); it.className = "it";
-      it.innerHTML = `<span class="no" style="background:${cat.fg}">${n}</span><span class="tx">${esc(hhmm(p.e.start))} <b>${esc(p.e.title || "")}</b> <small>· ${esc(p.q)}</small></span>`;
+      it.innerHTML = `<span class="no" style="background:${cat.fg}">${n}</span><span class="tx">${esc(p.lab || hhmm(p.e.start))} <b>${esc(p.e.title || "")}</b> <small>· ${esc(p.q)}</small></span>`;
       if (canWrite) { const fx = document.createElement("button"); fx.type = "button"; fx.className = "fix" + (Array.isArray(g) ? " ok" : ""); fx.textContent = Array.isArray(g) ? t("skFix") : `${t("tmMiss")} · ${t("skFix")}`; fx.onclick = () => openGeoFix(p.q, async (c) => { const ng = { ...tmGeo(), [p.q]: c }; trip.geo = ng; tmFailed.delete(p.q); tmKey = ""; await saveTripGeo(ng); renderTripMap(); }, p.city && p.city !== p.q ? `${p.q} ${p.city}` : p.q); it.append(fx); }
       else if (!Array.isArray(g)) { const sm = document.createElement("small"); sm.textContent = `· ${t("tmMiss")}`; it.append(sm); }
       list.append(it);
