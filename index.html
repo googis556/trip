@@ -841,7 +841,7 @@ const I18N = {
     skMade: "스케치로 일정표를 만들었어요", skSaveFail: "스케치를 저장하지 못했어요. 인터넷 연결을 확인하세요.", skMissing: "스케치를 찾을 수 없어요",
     skCreateFail: "스케치를 만들지 못했어요. 잠시 후 다시 해보세요.", skMakeFail: "일정표를 만들지 못했어요. 잠시 후 다시 해보세요.",
     autoStay: (p) => `${p} 숙소`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
+    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", skMenuShare: "공유 (달력 이미지)", skMenuDelete: "스케치 삭제", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
     photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
     photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoPreparing: "사진을 준비하는 중… (아이폰 사진은 몇 초 걸릴 수 있어요)",
     photoBad: "이 파일은 사진으로 읽을 수 없어요. 사진첩에서 다른 사진을 고르거나, 휴대폰에서 스크린샷을 찍어 넣어 보세요.",
@@ -956,7 +956,7 @@ const I18N = {
     skMade: "Timetable made from the outline", skSaveFail: "Couldn't save the outline. Check your internet connection.", skMissing: "Outline not found",
     skCreateFail: "Couldn't create the outline. Try again in a moment.", skMakeFail: "Couldn't make the timetable. Try again in a moment.",
     autoStay: (p) => `${p} stay`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "View", viewGrid: "Grid view", viewList: "List view", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
+    viewMode: "View", viewGrid: "Grid view", viewList: "List view", skMenuShare: "Share (calendar image)", skMenuDelete: "Delete outline", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
     photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
     photoMax: "An event can have up to 4 photos.", photoPreparing: "Preparing photos… (iPhone photos can take a few seconds)",
     photoBad: "This file couldn't be read as a photo. Pick another photo, or take a screenshot of it and add that.",
@@ -1265,7 +1265,11 @@ function openHome() {
         const d = document.createElement("div"); d.className = "dates"; d.textContent = rangeText(info2.first, info2.days); a.append(d);
         const pl = document.createElement("div"); pl.className = "places"; pl.textContent = info2.route.join(" → "); a.append(pl);
       } else { const sm = document.createElement("small"); sm.textContent = t("skEmpty"); a.append(sm); }
-      card.append(a); skList.append(card);
+      const k = document.createElement("button"); k.type = "button"; k.className = "kebab"; k.textContent = "⋮";
+      k.setAttribute("aria-label", t("moreActions")); k.setAttribute("aria-haspopup", "menu"); k.setAttribute("aria-expanded", "false");
+      const title = str(r.title || t("newSketchTitle"), 60);
+      k.onclick = (ev) => { ev.stopPropagation(); openMenu(card, k, [[t("skMenuShare"), () => openSketchShare({ title, cells })], [t("skMenuDelete"), () => deleteSketch(r.id, title), true]]); };
+      card.append(a, k); skList.append(card);
     }
   }, (err) => { console.error(err); skList.textContent = ""; }));
 }
@@ -1277,10 +1281,13 @@ function closeCardMenus() {
 document.addEventListener("click", (e) => { if (!e.target.closest(".card-menu")) closeCardMenus(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCardMenus(); });
 function openCardMenu(card, kebab, r) {
+  const owner = r.ownerId === me.uid;
+  openMenu(card, kebab, [[t("menuShare"), () => shareTripFile(r)], owner ? [t("deleteTrip"), () => deleteTripFromHome(r), true] : [t("menuLeave"), () => leaveTripFromHome(r), true]]);
+}
+function openMenu(card, kebab, items) {
   const wasOpen = kebab.getAttribute("aria-expanded") === "true";
   closeCardMenus();
   if (wasOpen) return;
-  const owner = r.ownerId === me.uid;
   const menu = document.createElement("div"); menu.className = "card-menu"; menu.setAttribute("role", "menu");
   const item = (label, fn, danger) => {
     const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = label;
@@ -1288,9 +1295,7 @@ function openCardMenu(card, kebab, r) {
     b.onclick = (ev) => { ev.stopPropagation(); closeCardMenus(); fn(); };
     menu.append(b); return b;
   };
-  item(t("menuShare"), () => shareTripFile(r));
-  if (owner) item(t("deleteTrip"), () => deleteTripFromHome(r), true);
-  else item(t("menuLeave"), () => leaveTripFromHome(r), true);
+  for (const [label, fn, danger] of items) item(label, fn, danger);
   card.append(menu); kebab.setAttribute("aria-expanded", "true");
   // 격자 보기에선 카드가 좁아서 왼쪽 칸 메뉴가 화면 밖으로 나가요 → 카드 왼쪽에 맞춰 오른쪽으로 펼쳐요
   if (menu.getBoundingClientRect().left < 8) { menu.style.right = "auto"; menu.style.left = "4px"; }
@@ -1534,19 +1539,25 @@ $("skDelete").onclick = async () => {
   try { stopSubs(); await F.deleteDoc(F.doc(fs, "sketches", skId)); toast(t("skDeleted")); location.hash = ""; }
   catch (ex) { console.error(ex); toast(t("skSaveFail")); route(); }
 };
+// 홈 목록의 ⋮ → 스케치 삭제 (목록은 실시간으로 갱신돼요)
+async function deleteSketch(id, title) {
+  if (!await confirmBox({ title: t("skDelQ", title), body: t("skDelBody"), ok: t("delete"), danger: true })) return;
+  try { await F.deleteDoc(F.doc(fs, "sketches", id)); toast(t("skDeleted")); }
+  catch (ex) { console.error(ex); toast(t("skSaveFail")); }
+}
 // ---------- 스케치 공유: 달력 모양 이미지 (스케치 기간의 달마다 하나씩, 위아래로) ----------
-function buildSketchImage(box, tall) {
-  const inf = sketchInfo(sk.cells);
+function buildSketchImage(box, tall, src) {
+  const inf = sketchInfo(src.cells);
   const root = document.createElement("div"); root.className = "xc" + (tall ? " tall" : "");
   const top = document.createElement("div"); top.className = "xc-top";
   const left = document.createElement("div");
-  const ti = document.createElement("div"); ti.className = "xc-title"; ti.textContent = $("skTitle").value || t("newSketchTitle");
+  const ti = document.createElement("div"); ti.className = "xc-title"; ti.textContent = src.title || t("newSketchTitle");
   const sub = document.createElement("div"); sub.className = "xc-sub";
   sub.textContent = inf ? `${rangeText(inf.first, inf.days)} · ${inf.route.join(" → ")}` : t("skEmpty");
   left.append(ti, sub); top.append(left); if (!tall) top.append(brandRow("xw-brand")); root.append(top); // 휴대폰용은 하단 로고만
   const months = [];
   if (inf) { let m = new Date(parseIso(inf.first).getFullYear(), parseIso(inf.first).getMonth(), 1); const end = parseIso(inf.last); while (m <= end) { months.push(m); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); } }
-  else months.push(skMonth);
+  else { const n = new Date(); months.push(skMonth || new Date(n.getFullYear(), n.getMonth(), 1)); }
   for (const mo of months) {
     const y = mo.getFullYear(), m = mo.getMonth();
     const mon = document.createElement("div"); mon.className = "xc-mon";
@@ -1559,7 +1570,7 @@ function buildSketchImage(box, tall) {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), key = iso(d);
       const cell = document.createElement("div"); cell.className = "xc-day" + (d.getMonth() !== m ? " other" : "") + (d.getDay() === 0 ? " sun" : d.getDay() === 6 ? " sat" : "");
       const num = document.createElement("span"); num.className = "num"; num.textContent = d.getDate(); cell.append(num);
-      if (d.getMonth() === m) for (const p of placesOf(sk.cells[key])) { const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = p; const [bg, fg] = inf.colors.get(p); tx.style.background = bg; tx.style.color = fg; cell.append(tx); }
+      if (d.getMonth() === m) for (const p of placesOf(src.cells[key])) { const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = p; const [bg, fg] = inf.colors.get(p); tx.style.background = bg; tx.style.color = fg; cell.append(tx); }
       grid.append(cell);
     }
     grid.style.gridTemplateRows = `auto repeat(${weeks}, minmax(0, 1fr))`;
@@ -1571,13 +1582,15 @@ function buildSketchImage(box, tall) {
 }
 let skFile = null, skPrevUrl = "";
 let skShapeTall = false, skBuildSeq = 0;
-$("skShare").onclick = () => {
-  if (!sk) return;
+let skShareSrc = null; // { title, cells } — 스케치 화면 또는 홈 목록에서
+$("skShare").onclick = () => { if (sk) openSketchShare({ title: $("skTitle").value, cells: sk.cells }); };
+function openSketchShare(src) {
+  skShareSrc = src;
   // 처음엔 기기에 맞춰 고르고, 옵션으로 바꿀 수 있어요
   skShapeTall = matchMedia("(max-width: 700px)").matches;
   document.querySelector(`#skShapeSeg input[value="${skShapeTall ? "tall" : "wide"}"]`).checked = true;
   makeSketchShare();
-};
+}
 $("skShapeSeg").addEventListener("change", (e) => { skShapeTall = e.target.value === "tall"; makeSketchShare(); });
 async function makeSketchShare() {
   const seq = ++skBuildSeq;
@@ -1593,11 +1606,11 @@ async function makeSketchShare() {
     await waitLogo();
     // 휴대폰용: 9:16 세로(1080×1920 이상), PC용: 가로로 넓게
     const tall = skShapeTall;
-    const root = buildSketchImage(stage, tall);
+    const root = buildSketchImage(stage, tall, skShareSrc);
     const canvas = await window.html2canvas(root, { scale: tall ? 1080 / 405 : 2, backgroundColor: "#ffffff", logging: false });
     const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
     if (seq !== skBuildSeq) return; // 그새 옵션을 바꿨으면 버려요
-    const safe = ($("skTitle").value || t("fileSketch")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileSketch");
+    const safe = (skShareSrc.title || t("fileSketch")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileSketch");
     skFile = new File([blob], `${safe}-${t("fileSketch")}.png`, { type: "image/png" });
     skPrevUrl = URL.createObjectURL(blob);
     box.textContent = ""; const img = document.createElement("img"); img.src = skPrevUrl; img.alt = t("preview"); box.append(img);
