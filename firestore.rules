@@ -23,7 +23,9 @@ service cloud.firestore {
 
     function validEvent(d) {
       return d.keys().hasOnly(['title', 'place', 'memo', 'cat', 'day', 'start', 'end',
-                               'createdBy', 'createdByName', 'updatedBy', 'updatedByName', 'updatedAt', 'photos'])
+                               'createdBy', 'createdByName', 'updatedBy', 'updatedByName', 'updatedAt', 'photos', 'mode'])
+        // 이동 수단 (이동 일정에서 고른 경우에만)
+        && (!('mode' in d) || d.mode in ['walk', 'bike', 'car', 'train', 'ship', 'plane'])
         // 사진: 작은 미리보기 목록만 (최대 4장). 큰 사진은 photos 문서에 따로 있어요
         && (!('photos' in d) || (d.photos is list && d.photos.size() <= 4))
         && d.title is string && d.title.size() <= 80
