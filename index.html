@@ -154,8 +154,24 @@ body.phone-nav .bar .account, body.phone-nav .bar #langBtn { display: none; }
 .sk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sk-title { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 20px; font-weight: 700; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; background: transparent; color: var(--ink); }
 .sk-title:hover, .sk-title:focus { border-color: var(--line-strong); background: var(--surface); outline: none; }
-.sk-summary { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.sk-summary { color: var(--muted); font-size: 13px; line-height: 1.5;  word-break: keep-all; }
 .sk-summary b { color: var(--ink); font-weight: 500; }
+.sk-viewseg { margin: 10px 0 8px; }
+.sk-mapbox { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.sk-map { height: min(62vh, 560px); border-radius: 8px; overflow: hidden; background: #dfe9ec; z-index: 0; }
+.sk-map-status { font-size: 12.5px; color: var(--muted); padding: 6px 4px 0; }
+.sk-map-status:empty, .sk-map-miss:empty { display: none; }
+.sk-map-miss { font-size: 13px; padding: 6px 4px 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sk-map-miss button { border: 1px dashed var(--danger); color: var(--danger); background: transparent; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+.sk-pin { display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); font: 700 12.5px/1 var(--font-body); color: #fff; white-space: nowrap; }
+.sk-pin-wrap { background: transparent; border: 0; }
+.sk-pin-label { position: absolute; left: 50%; top: 31px; transform: translateX(-50%); white-space: nowrap; font: 700 12.5px/1.2 var(--font-body); color: #13232b; background: rgba(255,255,255,.92); padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.sk-pop b { font-size: 14px; } .sk-pop div { font-size: 12.5px; color: #5d6f78; margin-top: 3px; }
+.sk-pop button { margin-top: 8px; border: 1px solid #c4d1d6; background: #fff; border-radius: 7px; padding: 5px 10px; font-size: 12.5px; }
+.geo-list { display: flex; flex-direction: column; gap: 6px; max-height: 45vh; overflow-y: auto; }
+.geo-list button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 11px; font-size: 13px; color: var(--ink); line-height: 1.4; }
+.geo-list button:hover { border-color: var(--accent); }
+.geo-list .wait { color: var(--muted); font-size: 13px; }
 .sk-cal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .sk-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .sk-nav button { width: 38px; height: 38px; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; font-size: 18px; line-height: 1; }
@@ -523,7 +539,16 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
     <button class="btn danger" id="skDelete" type="button" data-i18n="delete">삭제</button>
   </div>
   <div class="sk-summary" id="skSummary"></div>
-  <div class="sk-cal">
+  <div class="seg sk-viewseg" id="skViewSeg" role="radiogroup" aria-label="보기" data-i18n-aria="viewMode">
+    <label><input type="radio" name="skView" value="cal" checked><span data-i18n="skCalTab">달력</span></label>
+    <label><input type="radio" name="skView" value="map"><span data-i18n="skMapTab">지도</span></label>
+  </div>
+  <div class="sk-mapbox" id="skMapBox" hidden>
+    <div class="sk-map" id="skMap"></div>
+    <div class="sk-map-status" id="skMapStatus"></div>
+    <div class="sk-map-miss" id="skMapMiss"></div>
+  </div>
+  <div class="sk-cal" id="skCal">
     <div class="sk-nav">
       <button id="skPrev" type="button" aria-label="이전 달" data-i18n-aria="prevMonth">‹</button>
       <button class="sk-month" id="skMonth" type="button" aria-haspopup="dialog"></button>
@@ -645,6 +670,17 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
     <div class="mp-months" id="mpMonths"></div>
     <div class="sheet-foot"><button class="btn sm" id="mpToday" type="button" data-i18n="thisMonth">이번 달</button><div class="spacer"></div><button class="btn" id="mpClose" type="button" data-i18n="close">닫기</button></div>
   </div>
+</div>
+
+<!-- 스케치 지도: 위치 고치기 -->
+<div class="scrim" id="geoSheet" hidden>
+  <form class="sheet" id="geoForm" novalidate>
+    <h3 id="geoTitle"></h3>
+    <p class="sub" data-i18n="skFixSub">찾을 이름을 바꿔 검색한 뒤, 맞는 곳을 눌러 주세요. 나라 이름을 붙이면 더 잘 찾아요.</p>
+    <div class="sk-row"><input id="geoQ" maxlength="80" autocomplete="off" data-i18n-ph="skFixPh" placeholder="예: 후아힌 태국"><button class="btn primary" type="submit" data-i18n="skFixSearch">검색</button></div>
+    <div class="geo-list" id="geoList"></div>
+    <div class="sheet-foot"><div class="spacer"></div><button class="btn" id="geoClose" type="button" data-i18n="close">닫기</button></div>
+  </form>
 </div>
 
 <!-- 이름 바꾸기 -->
@@ -908,7 +944,7 @@ const I18N = {
     skMade: "스케치로 일정표를 만들었어요", skSaveFail: "스케치를 저장하지 못했어요. 인터넷 연결을 확인하세요.", skMissing: "스케치를 찾을 수 없어요",
     skCreateFail: "스케치를 만들지 못했어요. 잠시 후 다시 해보세요.", skMakeFail: "일정표를 만들지 못했어요. 잠시 후 다시 해보세요.",
     autoStay: (p) => `${p} 숙소`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", menu: "메뉴", myPage: "마이페이지", myName: "이름", myEmail: "이메일", langSwitch: "English로 보기", prevYear: "이전 해", nextYear: "다음 해", yearLabel: "연도", thisMonth: "이번 달", monthPick: "연월 고르기", mShort: (m) => `${m}월`, skMenuShare: "공유 (달력 이미지)", skMenuDelete: "스케치 삭제", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
+    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", menu: "메뉴", myPage: "마이페이지", myName: "이름", myEmail: "이메일", langSwitch: "English로 보기", prevYear: "이전 해", nextYear: "다음 해", yearLabel: "연도", thisMonth: "이번 달", monthPick: "연월 고르기", mShort: (m) => `${m}월`, skCalTab: "달력", skMapTab: "지도", skMapEmpty: "달력에 장소를 적으면 지도에 표시돼요.", skMapFinding: (i, n) => `지도에서 위치 찾는 중… (${i}/${n})`, skMapMiss: "지도에서 못 찾은 곳:", skMapFail: "지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", skMapHint: "핀을 누르면 날짜와 ‘위치 고치기’가 나와요.", skFix: "위치 고치기", skFixTitle: (n) => `‘${n}’ 위치 고치기`, skFixSub: "찾을 이름을 바꿔 검색한 뒤, 맞는 곳을 눌러 주세요. 나라 이름을 붙이면 더 잘 찾아요.", skFixPh: "예: 후아힌 태국", skFixSearch: "검색", skFixNone: "검색 결과가 없어요. 영어 이름이나 나라 이름을 붙여 보세요.", skFixing: "찾는 중…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n}일` : `${a} · 1일`, skMenuShare: "공유 (달력 이미지)", skMenuDelete: "스케치 삭제", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
     photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
     photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoPreparing: "사진을 준비하는 중… (아이폰 사진은 몇 초 걸릴 수 있어요)",
     photoBad: "이 파일은 사진으로 읽을 수 없어요. 사진첩에서 다른 사진을 고르거나, 휴대폰에서 스크린샷을 찍어 넣어 보세요.",
@@ -1023,7 +1059,7 @@ const I18N = {
     skMade: "Timetable made from the outline", skSaveFail: "Couldn't save the outline. Check your internet connection.", skMissing: "Outline not found",
     skCreateFail: "Couldn't create the outline. Try again in a moment.", skMakeFail: "Couldn't make the timetable. Try again in a moment.",
     autoStay: (p) => `${p} stay`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "View", viewGrid: "Grid view", viewList: "List view", menu: "Menu", myPage: "My page", myName: "Name", myEmail: "Email", langSwitch: "한국어로 보기", prevYear: "Previous year", nextYear: "Next year", yearLabel: "Year", thisMonth: "This month", monthPick: "Pick month", mShort: (m) => MON[m - 1], skMenuShare: "Share (calendar image)", skMenuDelete: "Delete outline", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
+    viewMode: "View", viewGrid: "Grid view", viewList: "List view", menu: "Menu", myPage: "My page", myName: "Name", myEmail: "Email", langSwitch: "한국어로 보기", prevYear: "Previous year", nextYear: "Next year", yearLabel: "Year", thisMonth: "This month", monthPick: "Pick month", mShort: (m) => MON[m - 1], skCalTab: "Calendar", skMapTab: "Map", skMapEmpty: "Places you add on the calendar show up on the map.", skMapFinding: (i, n) => `Finding places on the map… (${i}/${n})`, skMapMiss: "Not found on the map:", skMapFail: "Couldn't load the map. Check your internet connection.", skMapHint: "Tap a pin for dates and ‘Fix location’.", skFix: "Fix location", skFixTitle: (n) => `Fix location of “${n}”`, skFixSub: "Change the search text, then tap the right place. Adding the country helps.", skFixPh: "e.g. Hua Hin Thailand", skFixSearch: "Search", skFixNone: "No results. Try the English name or add the country.", skFixing: "Searching…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n} days` : `${a} · 1 day`, skMenuShare: "Share (calendar image)", skMenuDelete: "Delete outline", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
     photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
     photoMax: "An event can have up to 4 photos.", photoPreparing: "Preparing photos… (iPhone photos can take a few seconds)",
     photoBad: "This file couldn't be read as a photo. Pick another photo, or take a screenshot of it and add that.",
@@ -1121,7 +1157,7 @@ function copyText(text, okMsg, title) {
   const fallback = () => { $("copyTitle").textContent = title; $("copyText").value = text; $("copySheet").hidden = false; setTimeout(() => $("copyText").select(), 30); };
   try { navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback); } catch { fallback(); }
 }
-function closeSheets() { ["editor", "settings", "copySheet", "authSheet", "exportSheet", "nameSheet", "skShareSheet", "sketchSheet", "mySheet", "monthSheet"].forEach((id) => show(id, false)); stopSketchList(); closeNavMenu(); }
+function closeSheets() { ["editor", "settings", "copySheet", "authSheet", "exportSheet", "nameSheet", "skShareSheet", "sketchSheet", "mySheet", "monthSheet", "geoSheet"].forEach((id) => show(id, false)); stopSketchList(); closeNavMenu(); }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheets(); });
 document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("pointerdown", (e) => { if (e.target === s) s.hidden = true; }));
 $("copyClose").onclick = () => show("copySheet", false);
@@ -1534,6 +1570,11 @@ function cleanCells(c) {
 // 하루에 장소는 최대 2곳: "방콕" 또는 이동하는 날 "방콕 → 후아힌" (→ -> > / , ~ 로 구분)
 const placesOf = (v) => String(v || "").split(/\s*(?:→|->|>|\/|,|~)\s*/).map((x) => x.trim()).filter(Boolean).slice(0, 2);
 const joinPlaces = (ps) => ps.join(" → ");
+function cleanGeo(g) {
+  const out = {};
+  if (g && typeof g === "object") for (const [k, v] of Object.entries(g)) if (Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === "number" && isFinite(n)) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180) out[k] = v;
+  return out;
+}
 function sketchInfo(cells) {
   const dates = Object.keys(cells).sort(); if (!dates.length) return null;
   const first = dates[0], last = dates[dates.length - 1], days = dayDiff(first, last) + 1;
@@ -1547,13 +1588,13 @@ function sketchInfo(cells) {
 }
 let sk = null, skId = null, skMonth = null, skSelA = null, skSelB = null;
 function openSketch(id) {
-  skId = id; sk = null; skSelA = skSelB = null;
+  skId = id; sk = null; skSelA = skSelB = null; skMapKey = ""; skGeoFailed.clear();
   show("homeView", false); show("tripView", false); show("sketchView"); show("skEdit", false);
   $("skSummary").textContent = t("loading"); $("skGrid").textContent = "";
   unsubs.push(F.onSnapshot(F.doc(fs, "sketches", id), (snap) => {
     if (!snap.exists()) { $("skSummary").textContent = t("skMissing"); $("skGrid").textContent = ""; return; }
     const first = !sk;
-    sk = { ...snap.data(), cells: cleanCells(snap.data().cells) };
+    sk = { ...snap.data(), cells: cleanCells(snap.data().cells), geo: cleanGeo(snap.data().geo) };
     if (document.activeElement !== $("skTitle")) $("skTitle").value = str(sk.title || t("newSketchTitle"), 60);
     document.title = `${$("skTitle").value} · ${t("brand")}`;
     if (first) { const inf = sketchInfo(sk.cells); const base = inf ? parseIso(inf.first) : new Date(); skMonth = new Date(base.getFullYear(), base.getMonth(), 1); }
@@ -1586,6 +1627,7 @@ function renderSketch() {
     grid.append(btn);
   }
   renderSkEdit();
+  if (skView === "map") renderSkMap();
 }
 function renderSkEdit() {
   if (!skSelA) { show("skEdit", false); return; }
@@ -1657,6 +1699,118 @@ $("mpNextY").onclick = () => { mpYear++; renderMonthPicker(); };
 $("mpYear").addEventListener("change", () => { const y = Math.round(Number($("mpYear").value)); if (y >= 1950 && y <= 2100) mpYear = y; renderMonthPicker(); });
 $("mpToday").onclick = () => { const n = new Date(); skMonth = new Date(n.getFullYear(), n.getMonth(), 1); show("monthSheet", false); renderSketch(); };
 $("mpClose").onclick = () => show("monthSheet", false);
+// ---------- 스케치 지도 (OpenStreetMap + Leaflet) ----------
+// 장소 이름 → 좌표는 OpenStreetMap 검색(Nominatim)으로 찾아서 스케치에 저장(geo)해 두고, 다음부터 바로 써요
+const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+let skView = "cal", skMap = null, skMapLayer = null, skMapKey = "", skGeoBusy = false;
+const skGeoFailed = new Set(), geoCache = new Map();
+let geoLast = 0;
+async function geocode(q) {
+  const key = lang + "|" + q;
+  if (geoCache.has(key)) return geoCache.get(key);
+  const wait = 1100 - (Date.now() - geoLast); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); // 사용 규칙: 1초에 1번
+  geoLast = Date.now();
+  const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=${lang === "ko" ? "ko,en" : "en"}&q=${encodeURIComponent(q)}`);
+  if (!res.ok) throw new Error("geocode " + res.status);
+  const out = (await res.json()).map((r) => ({ lat: +(+r.lat).toFixed(5), lng: +(+r.lon).toFixed(5), name: String(r.display_name || "") })).filter((r) => isFinite(r.lat) && isFinite(r.lng));
+  geoCache.set(key, out); return out;
+}
+async function loadLeaflet() {
+  if (window.L) return;
+  if (!document.querySelector("link[data-leaflet]")) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = LEAFLET + "leaflet.css"; l.dataset.leaflet = "1"; document.head.append(l); }
+  await loadScript(LEAFLET + "leaflet.js");
+}
+function skStays(cells, place) {
+  const ds = Object.keys(cells).sort().filter((d) => placesOf(cells[d]).includes(place)), out = [];
+  for (const d of ds) { const g = out[out.length - 1]; if (g && dayDiff(g.b, d) === 1) { g.b = d; g.n++; } else out.push({ a: d, b: d, n: 1 }); }
+  const md = (x) => { const dt = parseIso(x); return `${dt.getMonth() + 1}/${dt.getDate()}`; };
+  return out.map((g) => t("skStay", md(g.a), md(g.b), g.n));
+}
+$("skViewSeg").addEventListener("change", (e) => {
+  skView = e.target.value;
+  show("skCal", skView === "cal"); show("skMapBox", skView === "map");
+  document.querySelector(".sk-hint").hidden = skView === "map";
+  if (skView === "map") { skSelA = skSelB = null; show("skEdit", false); renderSkMap(); }
+});
+async function renderSkMap() {
+  if (skView !== "map" || !sk) return;
+  const inf = sketchInfo(sk.cells), status = $("skMapStatus"), miss = $("skMapMiss");
+  try { await loadLeaflet(); } catch (ex) { console.error(ex); status.textContent = t("skMapFail"); return; }
+  if (!skMap) {
+    skMap = L.map("skMap", { zoomControl: true, worldCopyJump: true }).setView([30, 120], 3);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(skMap);
+    skMapLayer = L.layerGroup().addTo(skMap);
+    skMap.on("popupopen", (e) => { const b = e.popup.getElement().querySelector("[data-fix]"); if (b) b.onclick = () => { skMap.closePopup(); openGeoFix(b.dataset.fix); }; });
+  }
+  setTimeout(() => skMap.invalidateSize(), 0);
+  if (!inf) { skMapLayer.clearLayers(); miss.textContent = ""; status.textContent = t("skMapEmpty"); skMapKey = ""; return; }
+  const places = [...new Set(inf.route)], geo = { ...(sk.geo || {}) };
+  // 아직 좌표가 없는 장소는 순서대로 찾아요
+  const todo = places.filter((p) => !Array.isArray(geo[p]) && !skGeoFailed.has(p));
+  if (todo.length && !skGeoBusy) {
+    skGeoBusy = true; let found = 0;
+    try {
+      for (let i = 0; i < todo.length; i++) {
+        status.textContent = t("skMapFinding", i + 1, todo.length);
+        try { const r = await geocode(todo[i]); if (r[0]) { geo[todo[i]] = [r[0].lat, r[0].lng]; found++; } else skGeoFailed.add(todo[i]); }
+        catch (ex) { console.warn(ex); skGeoFailed.add(todo[i]); }
+      }
+    } finally { skGeoBusy = false; }
+    if (found) { const keep = {}; for (const p of places) if (Array.isArray(geo[p])) keep[p] = geo[p]; sk.geo = keep; await saveSketch({ geo: keep }); }
+  } else if (skGeoBusy) return;
+  drawSkMap(inf, places, sk.geo || {});
+}
+function drawSkMap(inf, places, geo) {
+  const status = $("skMapStatus"), miss = $("skMapMiss");
+  const key = JSON.stringify([inf.route, places.map((p) => geo[p])]);
+  skMapLayer.clearLayers();
+  const order = new Map(); inf.route.forEach((p, i) => { if (!order.has(p)) order.set(p, []); order.get(p).push(i + 1); });
+  const pts = [];
+  for (const p of places) {
+    const g = geo[p]; if (!Array.isArray(g)) continue;
+    const [bg, fg] = inf.colors.get(p);
+    const icon = L.divIcon({ className: "sk-pin-wrap", iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -12],
+      html: `<span class="sk-pin" style="background:${fg}">${order.get(p).join("·")}</span><span class="sk-pin-label">${esc(p)}</span>` });
+    const pop = `<div class="sk-pop"><b>${esc(p)}</b>${skStays(sk.cells, p).map((x) => `<div>${esc(x)}</div>`).join("")}<button type="button" data-fix="${esc(p)}">${esc(t("skFix"))}</button></div>`;
+    L.marker(g, { icon, title: p }).bindPopup(pop).addTo(skMapLayer);
+    pts.push(g);
+  }
+  const line = inf.route.map((p) => geo[p]).filter(Array.isArray);
+  if (line.length > 1) L.polyline(line, { color: "#0f766e", weight: 3, opacity: .75, dashArray: "6 7" }).addTo(skMapLayer);
+  if (key !== skMapKey && pts.length) { if (pts.length === 1) skMap.setView(pts[0], 9); else skMap.fitBounds(pts, { padding: [40, 40], maxZoom: 10 }); }
+  skMapKey = key;
+  const lost = places.filter((p) => !Array.isArray(geo[p]));
+  miss.textContent = "";
+  if (lost.length) {
+    const sp = document.createElement("span"); sp.textContent = t("skMapMiss"); miss.append(sp);
+    for (const p of lost) { const b = document.createElement("button"); b.type = "button"; b.textContent = `${p} · ${t("skFix")}`; b.onclick = () => openGeoFix(p); miss.append(b); }
+  }
+  status.textContent = pts.length ? t("skMapHint") : "";
+}
+// 위치 고치기: 다시 검색해서 후보 중에 골라요
+let geoFixPlace = "";
+function openGeoFix(p) {
+  geoFixPlace = p; $("geoTitle").textContent = t("skFixTitle", p); $("geoQ").value = p; $("geoList").textContent = "";
+  show("geoSheet"); setTimeout(() => $("geoQ").focus(), 30); searchGeo();
+}
+async function searchGeo() {
+  const q = $("geoQ").value.trim(), list = $("geoList"); if (!q) return;
+  list.innerHTML = `<span class="wait">${esc(t("skFixing"))}</span>`;
+  let rows = [];
+  try { rows = await geocode(q); } catch (ex) { console.warn(ex); list.innerHTML = `<span class="wait">${esc(t("skMapFail"))}</span>`; return; }
+  list.textContent = "";
+  if (!rows.length) { list.innerHTML = `<span class="wait">${esc(t("skFixNone"))}</span>`; return; }
+  for (const r of rows) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = r.name;
+    b.onclick = async () => {
+      const geo = { ...(sk.geo || {}), [geoFixPlace]: [r.lat, r.lng] }; sk.geo = geo; skGeoFailed.delete(geoFixPlace); skMapKey = "";
+      show("geoSheet", false); await saveSketch({ geo }); renderSkMap();
+    };
+    list.append(b);
+  }
+}
+$("geoForm").addEventListener("submit", (e) => { e.preventDefault(); searchGeo(); });
+$("geoClose").onclick = () => show("geoSheet", false);
 $("skPrev").onclick = () => { skMonth = new Date(skMonth.getFullYear(), skMonth.getMonth() - 1, 1); renderSketch(); };
 $("skNext").onclick = () => { skMonth = new Date(skMonth.getFullYear(), skMonth.getMonth() + 1, 1); renderSketch(); };
 $("skTitle").addEventListener("change", () => { const v = $("skTitle").value.trim().slice(0, 60) || t("newSketchTitle"); $("skTitle").value = v; saveSketch({ title: v }); });

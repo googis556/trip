@@ -41,10 +41,11 @@ service cloud.firestore {
 
     // 밑그림: 만든 사람만 보고 고쳐요
     function validSketch(d) {
-      return d.keys().hasOnly(['ownerId', 'title', 'cells', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['ownerId', 'title', 'cells', 'geo', 'createdAt', 'updatedAt'])
         && d.ownerId == request.auth.uid
         && d.title is string && d.title.size() <= 60
-        && d.cells is map && d.cells.size() <= 400;
+        && d.cells is map && d.cells.size() <= 400
+        && (!('geo' in d) || (d.geo is map && d.geo.size() <= 120));
     }
     match /sketches/{sketchId} {
       allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
