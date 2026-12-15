@@ -102,6 +102,21 @@ a { color: inherit; }
 .home-sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .sk-section { margin-top: 28px; }
 .sk-card .places { font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
+/* 홈 목록 보기: 긴 줄(기본) / 격자(정사각형) */
+.home-title { display: flex; align-items: center; gap: 10px; }
+.view-tog { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; background: var(--surface); }
+.view-tog button { width: 34px; height: 30px; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; padding: 0; }
+.view-tog button + button { border-left: 1px solid var(--line-strong); }
+.view-tog button svg { width: 17px; height: 17px; display: block; }
+.view-tog button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.trips.as-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.trips.as-grid .trip-card { display: flex; }
+.trips.as-grid .trip-card > a { flex: 1; padding: 14px; overflow: hidden; }
+.trips.as-grid .trip-card b { padding-right: 26px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+.trips.as-grid .trip-card .dates { font-size: 12.5px; word-break: keep-all; }
+.trips.as-grid .trip-card .places { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.trips.as-grid .kebab { top: 6px; right: 4px; }
+.trips.as-grid .empty { grid-column: 1 / -1; }
 .sketch { padding-block: 16px 32px; max-width: 920px; width: 100%; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
 .sk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sk-title { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 20px; font-weight: 700; border: 1px solid transparent; border-radius: 8px; padding: 6px 8px; background: transparent; color: var(--ink); }
@@ -441,7 +456,13 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   </div>
   <div id="homeIn" hidden>
     <div class="home-head">
-      <h1 data-i18n="myTrips">내 여행</h1>
+      <div class="home-title">
+        <h1 data-i18n="myTrips">내 여행</h1>
+        <div class="view-tog" role="group" aria-label="보기 방식" data-i18n-aria="viewMode">
+          <button type="button" data-view="grid" aria-pressed="false" aria-label="격자로 보기" data-i18n-aria="viewGrid" data-i18n-title="viewGrid" title="격자로 보기"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5.5" height="5.5" rx="1"/><rect x="10.5" y="2" width="5.5" height="5.5" rx="1"/><rect x="2" y="10.5" width="5.5" height="5.5" rx="1"/><rect x="10.5" y="10.5" width="5.5" height="5.5" rx="1"/></svg></button>
+          <button type="button" data-view="list" aria-pressed="true" aria-label="목록으로 보기" data-i18n-aria="viewList" data-i18n-title="viewList" title="목록으로 보기"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="14" height="14" rx="1.5"/><path d="M2 6.67h14M2 11.33h14"/></svg></button>
+        </div>
+      </div>
       <div class="actions">
         <button class="btn" id="importBtn" type="button" data-i18n="importBtn">여행 파일 열기</button>
         <button class="btn primary" id="newTripBtn" type="button" data-i18n="newTripBtn">+ 새 여행 만들기</button>
@@ -820,7 +841,7 @@ const I18N = {
     skMade: "스케치로 일정표를 만들었어요", skSaveFail: "스케치를 저장하지 못했어요. 인터넷 연결을 확인하세요.", skMissing: "스케치를 찾을 수 없어요",
     skCreateFail: "스케치를 만들지 못했어요. 잠시 후 다시 해보세요.", skMakeFail: "일정표를 만들지 못했어요. 잠시 후 다시 해보세요.",
     autoStay: (p) => `${p} 숙소`, autoMove: (a, b) => `${a} → ${b}`,
-    skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
+    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
     photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
     photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoPreparing: "사진을 준비하는 중… (아이폰 사진은 몇 초 걸릴 수 있어요)",
     photoBad: "이 파일은 사진으로 읽을 수 없어요. 사진첩에서 다른 사진을 고르거나, 휴대폰에서 스크린샷을 찍어 넣어 보세요.",
@@ -935,7 +956,7 @@ const I18N = {
     skMade: "Timetable made from the outline", skSaveFail: "Couldn't save the outline. Check your internet connection.", skMissing: "Outline not found",
     skCreateFail: "Couldn't create the outline. Try again in a moment.", skMakeFail: "Couldn't make the timetable. Try again in a moment.",
     autoStay: (p) => `${p} stay`, autoMove: (a, b) => `${a} → ${b}`,
-    skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
+    viewMode: "View", viewGrid: "Grid view", viewList: "List view", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
     photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
     photoMax: "An event can have up to 4 photos.", photoPreparing: "Preparing photos… (iPhone photos can take a few seconds)",
     photoBad: "This file couldn't be read as a photo. Pick another photo, or take a screenshot of it and add that.",
@@ -1183,6 +1204,18 @@ function route() {
 window.addEventListener("hashchange", route);
 
 // ---------- home ----------
+// 목록 보기 방식: 격자(정사각형) / 긴 줄 — 이 기기에만 기억해요. 여행·스케치 목록 둘 다 적용
+let homeView = "list";
+try { if (localStorage.getItem("trip.homeView") === "grid") homeView = "grid"; } catch {}
+function applyHomeView() {
+  for (const id of ["tripList", "sketchList"]) $(id).classList.toggle("as-grid", homeView === "grid");
+  document.querySelectorAll(".view-tog button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === homeView)));
+}
+document.querySelectorAll(".view-tog button").forEach((b) => b.onclick = () => {
+  homeView = b.dataset.view; applyHomeView();
+  try { localStorage.setItem("trip.homeView", homeView); } catch {}
+});
+applyHomeView();
 function openHome() {
   tripId = null; trip = null;
   show("tripView", false); show("homeView");
@@ -1259,6 +1292,8 @@ function openCardMenu(card, kebab, r) {
   if (owner) item(t("deleteTrip"), () => deleteTripFromHome(r), true);
   else item(t("menuLeave"), () => leaveTripFromHome(r), true);
   card.append(menu); kebab.setAttribute("aria-expanded", "true");
+  // 격자 보기에선 카드가 좁아서 왼쪽 칸 메뉴가 화면 밖으로 나가요 → 카드 왼쪽에 맞춰 오른쪽으로 펼쳐요
+  if (menu.getBoundingClientRect().left < 8) { menu.style.right = "auto"; menu.style.left = "4px"; }
   menu.querySelector("button").focus();
 }
 
