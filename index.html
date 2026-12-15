@@ -77,7 +77,7 @@ a { color: inherit; }
 .nav-who b { color: var(--ink); }
 body.phone-nav .bar .account, body.phone-nav .bar #langBtn { display: none; }
 /* 스케치 목록 팝업 */
-.sk-sheet { width: min(520px, 100%); }
+.sheet.sk-sheet { width: min(520px, 100%); }
 .sk-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sk-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .sk-list .trip-card > a { padding-block: 11px; }
@@ -185,7 +185,7 @@ body.phone-nav .bar .account, body.phone-nav .bar #langBtn { display: none; }
 .sk-tagtog[aria-pressed="false"] { color: #b3c0c5; font-weight: 500; background-color: rgba(255,255,255,.75); }
 .sk-leg-tag span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; font: 700 11.5px/1.2 var(--font-body); color: #0f5f58; background: #fff; border: 1px solid #0f766e; padding: 2px 6px; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
 .sk-leg-tag span.no { color: #b42318; border-color: #b42318; }
-.tm-sheet { width: min(980px, 100%); height: calc(100% - 32px); max-height: none; gap: 8px; }
+.sheet.tm-sheet { width: min(1100px, 100%); height: min(860px, calc(100% - 32px)); max-height: none; gap: 8px; }
 .tm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tm-days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; flex: none; }
 .tm-days::-webkit-scrollbar { display: none; }
@@ -194,6 +194,14 @@ body.phone-nav .bar .account, body.phone-nav .bar #langBtn { display: none; }
 .tm-map { flex: 1 1 auto; min-height: 260px; height: auto; }
 .tm-list { flex: none; max-height: 32%; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; border-top: 1px solid var(--line); padding-top: 6px; }
 .tm-list:empty { display: none; }
+@media (min-width: 900px) {
+  .sheet.tm-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: 16px; }
+  .tm-head, .tm-days { grid-column: 1 / -1; }
+  .tm-map { grid-column: 1; grid-row: 3 / 5; min-height: 0; height: 100%; }
+  .tm-sheet .sk-map-status { grid-column: 2; grid-row: 3; margin: 0; }
+  .tm-list { grid-column: 2; grid-row: 4; max-height: none; min-height: 0; border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 14px; }
+  .tm-list:empty { display: flex; }
+}
 .tm-list .dh { font-weight: 700; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .tm-list .it { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .tm-list .it .no { flex: none; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; transform: translateY(4px); }
@@ -203,6 +211,8 @@ body.phone-nav .bar .account, body.phone-nav .bar #langBtn { display: none; }
 .tm-list .it .fix.ok { border: 1px solid var(--line-strong); color: var(--muted); }
 .tm-list .leg { color: var(--muted); font-size: 12px; padding-left: 28px; }
 .tm-list .tot { font-weight: 700; padding-top: 4px; }
+.tm-list .leg.fly { color: #4338ca; }
+.sk-leg-tag .fly { color: #3730a3; border-color: #4f46e5; }
 .geo-list { display: flex; flex-direction: column; gap: 6px; max-height: 45vh; overflow-y: auto; }
 .geo-list button { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 11px; font-size: 13px; color: var(--ink); line-height: 1.4; }
 .geo-list button:hover { border-color: var(--accent); }
@@ -993,7 +1003,7 @@ const I18N = {
     skMade: "스케치로 일정표를 만들었어요", skSaveFail: "스케치를 저장하지 못했어요. 인터넷 연결을 확인하세요.", skMissing: "스케치를 찾을 수 없어요",
     skCreateFail: "스케치를 만들지 못했어요. 잠시 후 다시 해보세요.", skMakeFail: "일정표를 만들지 못했어요. 잠시 후 다시 해보세요.",
     autoStay: (p) => `${p} 숙소`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", menu: "메뉴", myPage: "마이페이지", myName: "이름", myEmail: "이메일", langSwitch: "English로 보기", prevYear: "이전 해", nextYear: "다음 해", yearLabel: "연도", thisMonth: "이번 달", monthPick: "연월 고르기", mShort: (m) => `${m}월`, skCalTab: "달력", skMapTab: "지도", skMapEmpty: "달력에 장소를 적으면 지도에 표시돼요.", skMapFinding: (i, n) => `지도에서 위치 찾는 중… (${i}/${n})`, skMapMiss: "지도에서 못 찾은 곳:", skMapFail: "지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", skMapHint: "핀을 누르면 날짜와 ‘위치 고치기’가 나와요.", skFix: "위치 고치기", skFixTitle: (n) => `‘${n}’ 위치 고치기`, skFixSub: "찾을 이름을 바꿔 검색한 뒤, 맞는 곳을 눌러 주세요. 나라 이름을 붙이면 더 잘 찾아요.", skFixPh: "예: 후아힌 태국", skFixSearch: "검색", skFixNone: "검색 결과가 없어요. 영어 이름이나 나라 이름을 붙여 보세요.", skFixing: "찾는 중…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n}일` : `${a} · 1일`, mapBtn: "지도", tripMapTitle: "일정 지도", tmAll: "전체", tmNone: "‘장소’를 적은 일정이 지도에 표시돼요. 일정 편집에서 장소 칸을 채워 보세요.", tmMiss: "못 찾음", tmHint: "날짜를 고르면 그날 차로 거리·시간이 나와요. 핀을 누르면 일정이 보여요.", tmDayHint: "핀을 누르면 일정이 보여요. 틀린 위치는 목록에서 ‘위치 고치기’를 눌러요.", legTagKm: "거리", legTagDur: "시간", legDrive: (km, dur) => `차로 ${km} · ${dur}`, legNoRoad: "차로 갈 수 없음 (바다 건너기 등)", legLoading: "차로 거리 계산 중…", legFail: "차로 거리를 받지 못했어요.", legRetry: "다시 시도", legTotal: (km, dur) => `차로 이동 합계 ${km} · ${dur}`, legNoRoadTag: "차로 못 가요", durHM: (h, m) => h ? (m ? `${h}시간 ${m}분` : `${h}시간`) : `${m}분`, skMenuShare: "공유 (달력 이미지)", skMenuDelete: "스케치 삭제", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
+    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", menu: "메뉴", myPage: "마이페이지", myName: "이름", myEmail: "이메일", langSwitch: "English로 보기", prevYear: "이전 해", nextYear: "다음 해", yearLabel: "연도", thisMonth: "이번 달", monthPick: "연월 고르기", mShort: (m) => `${m}월`, skCalTab: "달력", skMapTab: "지도", skMapEmpty: "달력에 장소를 적으면 지도에 표시돼요.", skMapFinding: (i, n) => `지도에서 위치 찾는 중… (${i}/${n})`, skMapMiss: "지도에서 못 찾은 곳:", skMapFail: "지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", skMapHint: "핀을 누르면 날짜와 ‘위치 고치기’가 나와요.", skFix: "위치 고치기", skFixTitle: (n) => `‘${n}’ 위치 고치기`, skFixSub: "찾을 이름을 바꿔 검색한 뒤, 맞는 곳을 눌러 주세요. 나라 이름을 붙이면 더 잘 찾아요.", skFixPh: "예: 후아힌 태국", skFixSearch: "검색", skFixNone: "검색 결과가 없어요. 영어 이름이나 나라 이름을 붙여 보세요.", skFixing: "찾는 중…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n}일` : `${a} · 1일`, mapBtn: "지도", tripMapTitle: "일정 지도", tmAll: "전체", tmNone: "‘장소’를 적은 일정이 지도에 표시돼요. 일정 편집에서 장소 칸을 채워 보세요.", tmMiss: "못 찾음", tmHint: "날짜를 고르면 그날 차로 거리·시간이 나와요. 핀을 누르면 일정이 보여요.", tmDayHint: "핀을 누르면 일정이 보여요. 틀린 위치는 목록에서 ‘위치 고치기’를 눌러요.", legTagKm: "거리", legTagDur: "시간", legDrive: (km, dur) => `차로 ${km} · ${dur}`, legNoRoad: "차로 갈 수 없음 (바다 건너기 등)", legLoading: "차로 거리 계산 중…", legFail: "차로 거리를 받지 못했어요.", legRetry: "다시 시도", legTotal: (km, dur) => `차로 이동 합계 ${km} · ${dur}`, legNoRoadTag: "차로 못 가요", legFly: (km) => `✈ 비행 약 ${km} (직선)`, legFlyTotal: (km) => `비행 합계 약 ${km} (차 합계에서 빠져요)`, durHM: (h, m) => h ? (m ? `${h}시간 ${m}분` : `${h}시간`) : `${m}분`, skMenuShare: "공유 (달력 이미지)", skMenuDelete: "스케치 삭제", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
     photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
     photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoPreparing: "사진을 준비하는 중… (아이폰 사진은 몇 초 걸릴 수 있어요)",
     photoBad: "이 파일은 사진으로 읽을 수 없어요. 사진첩에서 다른 사진을 고르거나, 휴대폰에서 스크린샷을 찍어 넣어 보세요.",
@@ -1108,7 +1118,7 @@ const I18N = {
     skMade: "Timetable made from the outline", skSaveFail: "Couldn't save the outline. Check your internet connection.", skMissing: "Outline not found",
     skCreateFail: "Couldn't create the outline. Try again in a moment.", skMakeFail: "Couldn't make the timetable. Try again in a moment.",
     autoStay: (p) => `${p} stay`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "View", viewGrid: "Grid view", viewList: "List view", menu: "Menu", myPage: "My page", myName: "Name", myEmail: "Email", langSwitch: "한국어로 보기", prevYear: "Previous year", nextYear: "Next year", yearLabel: "Year", thisMonth: "This month", monthPick: "Pick month", mShort: (m) => MON[m - 1], skCalTab: "Calendar", skMapTab: "Map", skMapEmpty: "Places you add on the calendar show up on the map.", skMapFinding: (i, n) => `Finding places on the map… (${i}/${n})`, skMapMiss: "Not found on the map:", skMapFail: "Couldn't load the map. Check your internet connection.", skMapHint: "Tap a pin for dates and ‘Fix location’.", skFix: "Fix location", skFixTitle: (n) => `Fix location of “${n}”`, skFixSub: "Change the search text, then tap the right place. Adding the country helps.", skFixPh: "e.g. Hua Hin Thailand", skFixSearch: "Search", skFixNone: "No results. Try the English name or add the country.", skFixing: "Searching…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n} days` : `${a} · 1 day`, mapBtn: "Map", tripMapTitle: "Trip map", tmAll: "All", tmNone: "Events with a ‘Place’ show up on the map. Fill in the place when editing an event.", tmMiss: "Not found", tmHint: "Pick a day to see driving distance and time. Tap a pin for the event.", tmDayHint: "Tap a pin for the event. Use ‘Fix location’ in the list if a pin is wrong.", legTagKm: "Distance", legTagDur: "Time", legDrive: (km, dur) => `${km} by car · ${dur}`, legNoRoad: "No road (sea crossing etc.)", legLoading: "Calculating driving distance…", legFail: "Couldn't get driving distances.", legRetry: "Retry", legTotal: (km, dur) => `Total by car ${km} · ${dur}`, legNoRoadTag: "No road", durHM: (h, m) => h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`, skMenuShare: "Share (calendar image)", skMenuDelete: "Delete outline", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
+    viewMode: "View", viewGrid: "Grid view", viewList: "List view", menu: "Menu", myPage: "My page", myName: "Name", myEmail: "Email", langSwitch: "한국어로 보기", prevYear: "Previous year", nextYear: "Next year", yearLabel: "Year", thisMonth: "This month", monthPick: "Pick month", mShort: (m) => MON[m - 1], skCalTab: "Calendar", skMapTab: "Map", skMapEmpty: "Places you add on the calendar show up on the map.", skMapFinding: (i, n) => `Finding places on the map… (${i}/${n})`, skMapMiss: "Not found on the map:", skMapFail: "Couldn't load the map. Check your internet connection.", skMapHint: "Tap a pin for dates and ‘Fix location’.", skFix: "Fix location", skFixTitle: (n) => `Fix location of “${n}”`, skFixSub: "Change the search text, then tap the right place. Adding the country helps.", skFixPh: "e.g. Hua Hin Thailand", skFixSearch: "Search", skFixNone: "No results. Try the English name or add the country.", skFixing: "Searching…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n} days` : `${a} · 1 day`, mapBtn: "Map", tripMapTitle: "Trip map", tmAll: "All", tmNone: "Events with a ‘Place’ show up on the map. Fill in the place when editing an event.", tmMiss: "Not found", tmHint: "Pick a day to see driving distance and time. Tap a pin for the event.", tmDayHint: "Tap a pin for the event. Use ‘Fix location’ in the list if a pin is wrong.", legTagKm: "Distance", legTagDur: "Time", legDrive: (km, dur) => `${km} by car · ${dur}`, legNoRoad: "No road (sea crossing etc.)", legLoading: "Calculating driving distance…", legFail: "Couldn't get driving distances.", legRetry: "Retry", legTotal: (km, dur) => `Total by car ${km} · ${dur}`, legNoRoadTag: "No road", legFly: (km) => `✈ Flight ~${km} (straight line)`, legFlyTotal: (km) => `Flights ~${km} (not in the car total)`, durHM: (h, m) => h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`, skMenuShare: "Share (calendar image)", skMenuDelete: "Delete outline", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
     photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
     photoMax: "An event can have up to 4 photos.", photoPreparing: "Preparing photos… (iPhone photos can take a few seconds)",
     photoBad: "This file couldn't be read as a photo. Pick another photo, or take a screenshot of it and add that.",
@@ -1960,6 +1970,9 @@ async function renderTripMap() {
     } });
     new TagCtl({ position: "topright" }).addTo(tmMap);
     applyLegTags();
+    // 목록이 늘어 지도 칸이 바뀌면 다시 맞춰요 (직접 움직였으면 그대로)
+    tmMap.on("dragstart zoomstart", (ev) => { if (!tmFitting) tmFit = null; });
+    if (window.ResizeObserver) new ResizeObserver(() => { tmMap.invalidateSize(); if (tmFit) tmDoFit(); }).observe($("tmMap"));
   }
   setTimeout(() => tmMap.invalidateSize(), 0);
   const all = tmPoints();
@@ -1985,6 +1998,32 @@ async function renderTripMap() {
   } else if (tmBusy) return;
   drawTripMap(all, tmGeo());
 }
+// 비행 구간 알아보기: 제목·장소에 공항/비행 말이 있으면 비행 일정으로 봐요
+const FLY_RE = /비행|항공|공항|✈|flight|airport|airline|plane/i;
+const isFly = (p) => FLY_RE.test(`${p.e.title || ""} ${p.q}`);
+function gcKm(a, b) {
+  const R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+// 두 끝이 다 비행 일정이거나, 한쪽이 비행이고 100km 넘게 떨어지면 비행 구간
+const isFlyLeg = (pa, pb, a, b) => (isFly(pa) && isFly(pb)) || ((isFly(pa) || isFly(pb)) && gcKm(a, b) > 100);
+function flyArc(a, b) {
+  const pts = [], dx = b[1] - a[1], dy = b[0] - a[0], k = .18;
+  const c = [(a[0] + b[0]) / 2 + dx * k, (a[1] + b[1]) / 2 - dy * k];
+  for (let i = 0; i <= 24; i++) { const u = i / 24, v = 1 - u; pts.push([v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]]); }
+  return pts;
+}
+function drawFly(a, b, layer, tag) {
+  const line = flyArc(a, b);
+  L.polyline(line, { color: "#4f46e5", weight: 2.5, opacity: .8, dashArray: "2 7", lineCap: "round" }).addTo(layer);
+  if (tag) L.marker(line[12], { icon: L.divIcon({ className: "sk-leg-tag", iconSize: [0, 0], html: `<span class="fly">✈<i class="km"> ${esc(fmtKm(gcKm(a, b)))}</i></span>` }), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(layer);
+}
+let tmFit = null, tmFitting = false;
+function tmDoFit() {
+  tmFitting = true;
+  try { if (tmFit.length === 1) tmMap.setView(tmFit[0], 13, { animate: false }); else tmMap.fitBounds(tmFit, { padding: [50, 50], maxZoom: 15, animate: false }); } finally { tmFitting = false; }
+}
 function drawTripMap(all, geo) {
   const seq = ++tmSeq, list = $("tmList"), status = $("tmStatus");
   const pts = tmDay < 0 ? all : all.filter((p) => p.e.day === tmDay);
@@ -1993,9 +2032,10 @@ function drawTripMap(all, geo) {
   const byDay = new Map(); for (const p of pts) { if (!byDay.has(p.e.day)) byDay.set(p.e.day, []); byDay.get(p.e.day).push(p); }
   const ll = [];
   const legsTodo = [];
+  let flyKm = 0;
   for (const [d, arr] of byDay) {
     const dh = document.createElement("div"); dh.className = "dh"; const dt = dayDate(d); dh.textContent = `${t("dayN", d + 1)} · ${t("mdw", dt, wd(dt.getDay()))}`; list.append(dh);
-    let prev = null;
+    let prev = null, prevP = null;
     arr.forEach((p, i) => {
       const g = geo[p.q], cat = CATS.find((c) => c.id === p.e.cat) || CATS[CATS.length - 1], n = i + 1;
       const label = tmDay < 0 ? `${d + 1}-${n}` : String(n);
@@ -2009,13 +2049,17 @@ function drawTripMap(all, geo) {
       L.marker(g, { icon, title: p.e.title || p.q }).bindPopup(`<div class="sk-pop"><b>${esc(p.e.title || p.q)}</b><div>${esc(dayLabel(d))} · ${esc(spanLabel(p.e))}</div><div>${esc(p.q)}</div></div>`).addTo(tmLayer);
       ll.push(g);
       if (prev && (prev[0] !== g[0] || prev[1] !== g[1])) {
-        if (tmDay >= 0) { const row = document.createElement("div"); row.className = "leg"; row.textContent = "…"; list.append(row); legsTodo.push({ a: prev, b: g, row }); }
+        const fly = isFlyLeg(prevP, p, prev, g);
+        if (fly) {
+          drawFly(prev, g, tmLayer, tmDay >= 0);
+          if (tmDay >= 0) { const row = document.createElement("div"); row.className = "leg fly"; row.textContent = `↓ ${t("legFly", fmtKm(gcKm(prev, g)))}`; list.append(row); flyKm += gcKm(prev, g); }
+        } else if (tmDay >= 0) { const row = document.createElement("div"); row.className = "leg"; row.textContent = "…"; list.append(row); legsTodo.push({ a: prev, b: g, row }); }
         else L.polyline([prev, g], { color: "#0f766e", weight: 2, opacity: .45, dashArray: "5 7" }).addTo(tmLayer);
       }
-      prev = g;
+      prev = g; prevP = p;
     });
   }
-  if (key !== tmKey && ll.length) { if (ll.length === 1) tmMap.setView(ll[0], 13); else tmMap.fitBounds(ll, { padding: [40, 40], maxZoom: 15 }); }
+  if (key !== tmKey && ll.length) { tmFit = ll; tmMap.invalidateSize(); tmDoFit(); }
   tmKey = key;
   status.textContent = tmDay < 0 ? t("tmHint") : t("tmDayHint");
   // 하루를 고르면 일정 사이 차로 거리·시간
@@ -2034,7 +2078,8 @@ function drawTripMap(all, geo) {
       const mid = line[Math.floor(line.length / 2)];
       L.marker(mid, { icon: L.divIcon({ className: "sk-leg-tag", iconSize: [0, 0], html: `<span><i class="km">${esc(fmtKm(r.km))}</i><i class="sep"> · </i><i class="dur">${esc(fmtDur(r.sec))}</i></span>` }), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(tmLayer);
     }
-    if (ok > 1) { const tot = document.createElement("div"); tot.className = "tot"; tot.textContent = t("legTotal", fmtKm(km), fmtDur(sec)); list.append(tot); }
+    if (ok > 1 || (ok && flyKm)) { const tot = document.createElement("div"); tot.className = "tot"; tot.textContent = t("legTotal", fmtKm(km), fmtDur(sec)); list.append(tot); }
+    if (flyKm) { const tot = document.createElement("div"); tot.className = "tot"; tot.style.color = "#4338ca"; tot.textContent = t("legFlyTotal", fmtKm(flyKm)); list.append(tot); }
   })();
 }
 // 위치 고치기: 다시 검색해서 후보 중에 골라요
