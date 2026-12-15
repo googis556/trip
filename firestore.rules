@@ -72,6 +72,9 @@ service cloud.firestore {
       allow update: if isMember(resource.data) && (
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'start', 'days', 'updatedAt'])
             && validInfo(request.resource.data))
+        // 일정 지도: 장소 이름 → 좌표 { "이름": [위도, 경도] }
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['geo', 'updatedAt'])
+            && request.resource.data.geo is map && request.resource.data.geo.size() <= 400)
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'updatedAt'])
             && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid])
             && validName(request.resource.data.members[request.auth.uid]))
