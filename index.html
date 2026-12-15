@@ -466,12 +466,12 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
     </div>
     <div class="sk-grid" id="skGrid"></div>
   </div>
-  <p class="sk-hint" data-i18n="skHint">날짜를 누르고, 기간이면 끝 날짜까지 누른 다음 어디서 지낼지 적어요. 이동하는 날은 ‘방콕 → 후아힌’처럼 두 곳을 적으면 돼요.</p>
+  <p class="sk-hint" data-i18n="skHint">날짜를 누르고, 기간이면 끝 날짜까지 누른 다음 어디서 지낼지 적어요. 이동하는 날은 ‘방콕, 후아힌’처럼 쉼표로 두 곳을 적으면 돼요.</p>
   <div class="sk-edit" id="skEdit" hidden>
     <div class="sel-label" id="skSel"></div>
     <div class="sk-chips" id="skChips"></div>
     <form class="sk-row" id="skForm">
-      <input id="skText" maxlength="40" autocomplete="off" placeholder="어디? 예: 방콕 / 이동하는 날은 방콕 → 후아힌" data-i18n-ph="skWhere">
+      <input id="skText" maxlength="40" autocomplete="off" placeholder="어디? 예: 방콕 (이동하는 날: 방콕, 후아힌)" data-i18n-ph="skWhere">
       <button class="btn primary" type="submit" data-i18n="skApply">적용</button>
       <button class="btn" id="skClear" type="button" data-i18n="skClear">비우기</button>
       <button class="btn plain" id="skCancel" type="button" data-i18n="cancel">취소</button>
@@ -793,7 +793,7 @@ const I18N = {
     sketchIntro: "날짜마다 어디서 지낼지 달력에 대충 적어 두는 곳이에요. 다 되면 ‘일정표로’를 눌러 시간표를 만들어요.",
     noSketches: "아직 스케치가 없어요. ‘+ 새 스케치’를 눌러 달력에 날짜별 장소를 대충 적어 보세요.",
     backHome: "← 내 여행", toTimetable: "일정표로", prevMonth: "이전 달", nextMonth: "다음 달",
-    skHint: "날짜를 누르고, 기간이면 끝 날짜까지 누른 다음 어디서 지낼지 적어요. 이동하는 날은 ‘방콕 → 후아힌’처럼 두 곳을 적으면 돼요.", skWhere: "어디? 예: 방콕 / 이동하는 날은 방콕 → 후아힌", skApply: "적용", skClear: "비우기",
+    skHint: "날짜를 누르고, 기간이면 끝 날짜까지 누른 다음 어디서 지낼지 적어요. 이동하는 날은 ‘방콕, 후아힌’처럼 쉼표로 두 곳을 적으면 돼요.", skWhere: "어디? 예: 방콕 (이동하는 날: 방콕, 후아힌)", skApply: "적용", skClear: "비우기",
     monthLabel: (y, m) => `${y}년 ${m}월`, skSel: (a, b, n) => n > 1 ? `${a} ~ ${b} · ${n}일` : a, skSelMore: " · 끝 날짜를 누르면 기간으로 정해요",
     skEmpty: "아직 비어 있어요. 날짜를 눌러 시작하세요.", skPlaces: (list) => list.map(([p, n]) => `${p} ${n}일`).join(" · "),
     skDelQ: (n) => `‘${n}’ 스케치를 삭제할까요?`, skDelBody: "이 스케치로 이미 만든 일정표는 지워지지 않아요.", skDeleted: "스케치를 삭제했어요",
@@ -908,7 +908,7 @@ const I18N = {
     sketchIntro: "Rough out where you'll be each day on a calendar. When it looks right, tap ‘To timetable’ to build the schedule.",
     noSketches: "No outlines yet. Tap ‘+ New outline’ and jot down where you'll be on each day.",
     backHome: "← My trips", toTimetable: "To timetable", prevMonth: "Previous month", nextMonth: "Next month",
-    skHint: "Tap a day (and an end day for a range), then type where you'll be. For a travel day, enter two places like ‘Bangkok → Hua Hin’.", skWhere: "Where? e.g. Bangkok / travel day: Bangkok → Hua Hin", skApply: "Apply", skClear: "Clear",
+    skHint: "Tap a day (and an end day for a range), then type where you'll be. For a travel day, enter two places separated by a comma, like ‘Bangkok, Hua Hin’.", skWhere: "Where? e.g. Bangkok (travel day: Bangkok, Hua Hin)", skApply: "Apply", skClear: "Clear",
     monthLabel: (y, m) => `${MON[m - 1]} ${y}`, skSel: (a, b, n) => n > 1 ? `${a} – ${b} · ${n} days` : a, skSelMore: " · tap an end day for a range",
     skEmpty: "Empty so far. Tap a day to start.", skPlaces: (list) => list.map(([p, n]) => `${p} ${n}d`).join(" · "),
     skDelQ: (n) => `Delete the outline “${n}”?`, skDelBody: "Timetables already made from it are kept.", skDeleted: "Outline deleted",
@@ -1428,7 +1428,7 @@ function renderSkEdit() {
 $("skGrid").addEventListener("click", (e) => {
   const btn = e.target.closest(".sk-day"); if (!btn || !sk) return;
   const key = btn.dataset.date;
-  if (!skSelA || skSelB) { skSelA = key; skSelB = null; $("skText").value = sk.cells[key] || ""; }
+  if (!skSelA || skSelB) { skSelA = key; skSelB = null; $("skText").value = placesOf(sk.cells[key]).join(", "); }
   else { skSelB = key; }
   renderSketch();
   if (!skSelB || skSelA === skSelB) setTimeout(() => $("skText").focus({ preventScroll: true }), 30);
