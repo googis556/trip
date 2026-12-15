@@ -256,6 +256,19 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xc-day .num { font-size: 11.5px; font-family: var(--font-mono); color: #5d6f78; }
 .xc-day .txt { font-size: 11.5px; font-weight: 700; border-radius: 4px; padding: 2px 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .xc .xw-foot { margin-top: 12px; }
+/* 휴대폰: 9:16 세로 이미지, 글자 크게 */
+.xc.tall { width: 405px; min-height: 720px; padding: 22px 16px 14px; display: flex; flex-direction: column; }
+.xc.tall .xc-title { font-size: 26px; }
+.xc.tall .xc-sub { font-size: 14px; margin-top: 5px; line-height: 1.4; }
+.xc.tall .xc-mon { flex: 1; display: flex; flex-direction: column; }
+.xc.tall .xc-month { font-size: 18px; margin: 16px 0 8px; }
+.xc.tall .xc-grid { flex: 1; }
+.xc.tall .xc-wd { font-size: 13px; padding: 6px 0; }
+.xc.tall .xc-day { min-height: 80px; padding: 4px 2px; gap: 3px; }
+.xc.tall .xc-day .num { font-size: 13px; padding-left: 2px; }
+.xc.tall .xc-day .txt { font-size: 13px; line-height: 1.2; padding: 3px 2px; text-align: center; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-overflow: clip; }
+.xc.tall .xw-foot { font-size: 11px; margin-top: 12px; }
+.xc.tall .xw-foot img { width: 13px; height: 13px; }
 .xprev { max-height: 46vh; min-height: 120px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: flex-start; }
 .xprev img { width: 100%; max-width: 420px; height: auto; display: block; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.15); background: #ffffff; }
 .xprev figure { margin: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -1470,21 +1483,22 @@ $("skDelete").onclick = async () => {
   catch (ex) { console.error(ex); toast(t("skSaveFail")); route(); }
 };
 // ---------- 스케치 공유: 달력 모양 이미지 (스케치 기간의 달마다 하나씩, 위아래로) ----------
-function buildSketchImage(box) {
+function buildSketchImage(box, tall) {
   const inf = sketchInfo(sk.cells);
-  const root = document.createElement("div"); root.className = "xc";
+  const root = document.createElement("div"); root.className = "xc" + (tall ? " tall" : "");
   const top = document.createElement("div"); top.className = "xc-top";
   const left = document.createElement("div");
   const ti = document.createElement("div"); ti.className = "xc-title"; ti.textContent = $("skTitle").value || t("newSketchTitle");
   const sub = document.createElement("div"); sub.className = "xc-sub";
   sub.textContent = inf ? `${rangeText(inf.first, inf.days)} · ${inf.route.join(" → ")}` : t("skEmpty");
-  left.append(ti, sub); top.append(left, brandRow("xw-brand")); root.append(top);
+  left.append(ti, sub); top.append(left); if (!tall) top.append(brandRow("xw-brand")); root.append(top); // 휴대폰용은 하단 로고만
   const months = [];
   if (inf) { let m = new Date(parseIso(inf.first).getFullYear(), parseIso(inf.first).getMonth(), 1); const end = parseIso(inf.last); while (m <= end) { months.push(m); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); } }
   else months.push(skMonth);
   for (const mo of months) {
     const y = mo.getFullYear(), m = mo.getMonth();
-    const h = document.createElement("div"); h.className = "xc-month"; h.textContent = t("monthLabel", y, m + 1); root.append(h);
+    const mon = document.createElement("div"); mon.className = "xc-mon";
+    const h = document.createElement("div"); h.className = "xc-month"; h.textContent = t("monthLabel", y, m + 1); mon.append(h);
     const grid = document.createElement("div"); grid.className = "xc-grid";
     for (let i = 0; i < 7; i++) { const w = document.createElement("div"); w.className = "xc-wd" + (i === 0 ? " sun" : i === 6 ? " sat" : ""); w.textContent = wd(i); grid.append(w); }
     const start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
@@ -1496,7 +1510,8 @@ function buildSketchImage(box) {
       if (d.getMonth() === m) for (const p of placesOf(sk.cells[key])) { const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = p; const [bg, fg] = inf.colors.get(p); tx.style.background = bg; tx.style.color = fg; cell.append(tx); }
       grid.append(cell);
     }
-    root.append(grid);
+    grid.style.gridTemplateRows = `auto repeat(${weeks}, minmax(0, 1fr))`;
+    mon.append(grid); root.append(mon);
   }
   root.append(brandFoot("xw-foot"));
   box.append(root);
@@ -1515,8 +1530,10 @@ $("skShare").onclick = async () => {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
     try { await document.fonts.ready; } catch {}
     await waitLogo();
-    const root = buildSketchImage(stage);
-    const canvas = await window.html2canvas(root, { scale: 2, backgroundColor: "#ffffff", logging: false });
+    // 휴대폰에선 9:16 세로(1080×1920 이상), PC에선 가로로 넓게
+    const tall = matchMedia("(max-width: 700px)").matches;
+    const root = buildSketchImage(stage, tall);
+    const canvas = await window.html2canvas(root, { scale: tall ? 1080 / 405 : 2, backgroundColor: "#ffffff", logging: false });
     const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
     const safe = ($("skTitle").value || t("fileSketch")).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 40) || t("fileSketch");
     skFile = new File([blob], `${safe}-${t("fileSketch")}.png`, { type: "image/png" });
