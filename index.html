@@ -178,8 +178,11 @@ body.phone-nav .bar .account, body.phone-nav .bar #langBtn { display: none; }
 .sk-legs .retry { align-self: flex-start; border: 1px solid var(--line-strong); background: var(--surface); border-radius: 7px; padding: 4px 10px; font-size: 12.5px; }
 .sk-leg-tag { background: transparent; border: 0; }
 .no-legtags .sk-leg-tag { display: none; }
-.sk-tagtog { border: 2px solid rgba(0,0,0,.2); background-clip: padding-box; background-color: #fff; border-radius: 6px; padding: 5px 9px; font: 600 12.5px/1.2 var(--font-body); color: #13232b; cursor: pointer; }
-.sk-tagtog[aria-pressed="false"] { color: #8a9aa1; }
+.sk-leg-tag i { font-style: normal; }
+.no-km .sk-leg-tag .km, .no-dur .sk-leg-tag .dur, .no-km .sk-leg-tag .sep, .no-dur .sk-leg-tag .sep { display: none; }
+.sk-tagtogs { display: flex; gap: 6px; }
+.sk-tagtog { border: 2px solid rgba(0,0,0,.2); background-clip: padding-box; background-color: #fff; border-radius: 6px; padding: 5px 10px; font: 700 12.5px/1.2 var(--font-body); color: #0f5f58; cursor: pointer; }
+.sk-tagtog[aria-pressed="false"] { color: #b3c0c5; font-weight: 500; background-color: rgba(255,255,255,.75); }
 .sk-leg-tag span { display: inline-block; transform: translate(-50%, -50%); white-space: nowrap; font: 700 11.5px/1.2 var(--font-body); color: #0f5f58; background: #fff; border: 1px solid #0f766e; padding: 2px 6px; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
 .sk-leg-tag span.no { color: #b42318; border-color: #b42318; }
 .geo-list { display: flex; flex-direction: column; gap: 6px; max-height: 45vh; overflow-y: auto; }
@@ -331,7 +334,7 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xc-day.other { background: #f6f8f9; }
 .xc-day.other .num { opacity: .45; }
 .xc-day .num { font-size: 11.5px; font-family: var(--font-mono); color: #5d6f78; }
-.xc-day .txt { font-size: 11.5px; font-weight: 700; border-radius: 4px; padding: 2px 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.xc-day .txt { font-size: 11.5px; font-weight: 700; border-radius: 4px; padding: 2px 4px; line-height: 1.25; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 .xc .xw-foot { margin-top: 12px; }
 /* 휴대폰: 9:16 세로 이미지, 글자 크게 */
 .xc.tall { width: 405px; min-height: 720px; padding: 22px 16px 14px; display: flex; flex-direction: column; }
@@ -341,9 +344,10 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .xc.tall .xc-month { font-size: 18px; margin: 16px 0 8px; }
 .xc.tall .xc-grid { flex: 1; }
 .xc.tall .xc-wd { font-size: 13px; padding: 6px 0; }
-.xc.tall .xc-day { min-height: 80px; padding: 4px 2px; gap: 3px; }
-.xc.tall .xc-day .num { font-size: 13px; padding-left: 2px; }
-.xc.tall .xc-day .txt { font-size: 13px; line-height: 1.2; padding: 3px 2px; text-align: center; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-overflow: clip; }
+.xc.tall .xc-day { min-height: 80px; padding: 4px 4px; gap: 3px; }
+.xc.tall .xc-day .num { font-size: 13px; }
+/* 휴대폰용: 상자 없이 색 글자만, 보통 굵기, 칸 왼쪽에 딱 붙여서, 길면 다음 줄로 */
+.xc.tall .xc-day .txt { font-size: 13.5px; font-weight: 500; line-height: 1.25; padding: 0; background: none !important; border-radius: 0; text-align: left; }
 .xc.tall .xw-foot { font-size: 11px; margin-top: 12px; }
 .xc.tall .xw-foot img { width: 13px; height: 13px; }
 .xprev { max-height: 46vh; min-height: 120px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: flex-start; }
@@ -959,7 +963,7 @@ const I18N = {
     skMade: "스케치로 일정표를 만들었어요", skSaveFail: "스케치를 저장하지 못했어요. 인터넷 연결을 확인하세요.", skMissing: "스케치를 찾을 수 없어요",
     skCreateFail: "스케치를 만들지 못했어요. 잠시 후 다시 해보세요.", skMakeFail: "일정표를 만들지 못했어요. 잠시 후 다시 해보세요.",
     autoStay: (p) => `${p} 숙소`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", menu: "메뉴", myPage: "마이페이지", myName: "이름", myEmail: "이메일", langSwitch: "English로 보기", prevYear: "이전 해", nextYear: "다음 해", yearLabel: "연도", thisMonth: "이번 달", monthPick: "연월 고르기", mShort: (m) => `${m}월`, skCalTab: "달력", skMapTab: "지도", skMapEmpty: "달력에 장소를 적으면 지도에 표시돼요.", skMapFinding: (i, n) => `지도에서 위치 찾는 중… (${i}/${n})`, skMapMiss: "지도에서 못 찾은 곳:", skMapFail: "지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", skMapHint: "핀을 누르면 날짜와 ‘위치 고치기’가 나와요.", skFix: "위치 고치기", skFixTitle: (n) => `‘${n}’ 위치 고치기`, skFixSub: "찾을 이름을 바꿔 검색한 뒤, 맞는 곳을 눌러 주세요. 나라 이름을 붙이면 더 잘 찾아요.", skFixPh: "예: 후아힌 태국", skFixSearch: "검색", skFixNone: "검색 결과가 없어요. 영어 이름이나 나라 이름을 붙여 보세요.", skFixing: "찾는 중…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n}일` : `${a} · 1일`, legTagBtn: "거리", legDrive: (km, dur) => `차로 ${km} · ${dur}`, legNoRoad: "차로 갈 수 없음 (바다 건너기 등)", legLoading: "차로 거리 계산 중…", legFail: "차로 거리를 받지 못했어요.", legRetry: "다시 시도", legTotal: (km, dur) => `차로 이동 합계 ${km} · ${dur}`, legNoRoadTag: "차로 못 가요", durHM: (h, m) => h ? (m ? `${h}시간 ${m}분` : `${h}시간`) : `${m}분`, skMenuShare: "공유 (달력 이미지)", skMenuDelete: "스케치 삭제", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
+    viewMode: "보기 방식", viewGrid: "격자로 보기", viewList: "목록으로 보기", menu: "메뉴", myPage: "마이페이지", myName: "이름", myEmail: "이메일", langSwitch: "English로 보기", prevYear: "이전 해", nextYear: "다음 해", yearLabel: "연도", thisMonth: "이번 달", monthPick: "연월 고르기", mShort: (m) => `${m}월`, skCalTab: "달력", skMapTab: "지도", skMapEmpty: "달력에 장소를 적으면 지도에 표시돼요.", skMapFinding: (i, n) => `지도에서 위치 찾는 중… (${i}/${n})`, skMapMiss: "지도에서 못 찾은 곳:", skMapFail: "지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.", skMapHint: "핀을 누르면 날짜와 ‘위치 고치기’가 나와요.", skFix: "위치 고치기", skFixTitle: (n) => `‘${n}’ 위치 고치기`, skFixSub: "찾을 이름을 바꿔 검색한 뒤, 맞는 곳을 눌러 주세요. 나라 이름을 붙이면 더 잘 찾아요.", skFixPh: "예: 후아힌 태국", skFixSearch: "검색", skFixNone: "검색 결과가 없어요. 영어 이름이나 나라 이름을 붙여 보세요.", skFixing: "찾는 중…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n}일` : `${a} · 1일`, legTagKm: "거리", legTagDur: "시간", legDrive: (km, dur) => `차로 ${km} · ${dur}`, legNoRoad: "차로 갈 수 없음 (바다 건너기 등)", legLoading: "차로 거리 계산 중…", legFail: "차로 거리를 받지 못했어요.", legRetry: "다시 시도", legTotal: (km, dur) => `차로 이동 합계 ${km} · ${dur}`, legNoRoadTag: "차로 못 가요", durHM: (h, m) => h ? (m ? `${h}시간 ${m}분` : `${h}시간`) : `${m}분`, skMenuShare: "공유 (달력 이미지)", skMenuDelete: "스케치 삭제", skShape: "이미지 모양", skShapeTall: "휴대폰용 (세로)", skShapeWide: "PC용 (가로)", skShare: "공유", skShareTitle: "스케치 공유", skShareSub: "달력 모양 이미지로 만들어요. 휴대폰에서는 공유하기로 바로 보낼 수 있어요.", fileSketch: "스케치",
     photos: "사진", addPhoto: "+ 사진", removePhoto: "사진 빼기", photoCount: (n) => `사진 ${n}장`, prev: "이전", next: "다음",
     photoMax: `사진은 일정 하나에 최대 4장까지 넣을 수 있어요.`, photoPreparing: "사진을 준비하는 중… (아이폰 사진은 몇 초 걸릴 수 있어요)",
     photoBad: "이 파일은 사진으로 읽을 수 없어요. 사진첩에서 다른 사진을 고르거나, 휴대폰에서 스크린샷을 찍어 넣어 보세요.",
@@ -1074,7 +1078,7 @@ const I18N = {
     skMade: "Timetable made from the outline", skSaveFail: "Couldn't save the outline. Check your internet connection.", skMissing: "Outline not found",
     skCreateFail: "Couldn't create the outline. Try again in a moment.", skMakeFail: "Couldn't make the timetable. Try again in a moment.",
     autoStay: (p) => `${p} stay`, autoMove: (a, b) => `${a} → ${b}`,
-    viewMode: "View", viewGrid: "Grid view", viewList: "List view", menu: "Menu", myPage: "My page", myName: "Name", myEmail: "Email", langSwitch: "한국어로 보기", prevYear: "Previous year", nextYear: "Next year", yearLabel: "Year", thisMonth: "This month", monthPick: "Pick month", mShort: (m) => MON[m - 1], skCalTab: "Calendar", skMapTab: "Map", skMapEmpty: "Places you add on the calendar show up on the map.", skMapFinding: (i, n) => `Finding places on the map… (${i}/${n})`, skMapMiss: "Not found on the map:", skMapFail: "Couldn't load the map. Check your internet connection.", skMapHint: "Tap a pin for dates and ‘Fix location’.", skFix: "Fix location", skFixTitle: (n) => `Fix location of “${n}”`, skFixSub: "Change the search text, then tap the right place. Adding the country helps.", skFixPh: "e.g. Hua Hin Thailand", skFixSearch: "Search", skFixNone: "No results. Try the English name or add the country.", skFixing: "Searching…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n} days` : `${a} · 1 day`, legTagBtn: "Distance", legDrive: (km, dur) => `${km} by car · ${dur}`, legNoRoad: "No road (sea crossing etc.)", legLoading: "Calculating driving distance…", legFail: "Couldn't get driving distances.", legRetry: "Retry", legTotal: (km, dur) => `Total by car ${km} · ${dur}`, legNoRoadTag: "No road", durHM: (h, m) => h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`, skMenuShare: "Share (calendar image)", skMenuDelete: "Delete outline", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
+    viewMode: "View", viewGrid: "Grid view", viewList: "List view", menu: "Menu", myPage: "My page", myName: "Name", myEmail: "Email", langSwitch: "한국어로 보기", prevYear: "Previous year", nextYear: "Next year", yearLabel: "Year", thisMonth: "This month", monthPick: "Pick month", mShort: (m) => MON[m - 1], skCalTab: "Calendar", skMapTab: "Map", skMapEmpty: "Places you add on the calendar show up on the map.", skMapFinding: (i, n) => `Finding places on the map… (${i}/${n})`, skMapMiss: "Not found on the map:", skMapFail: "Couldn't load the map. Check your internet connection.", skMapHint: "Tap a pin for dates and ‘Fix location’.", skFix: "Fix location", skFixTitle: (n) => `Fix location of “${n}”`, skFixSub: "Change the search text, then tap the right place. Adding the country helps.", skFixPh: "e.g. Hua Hin Thailand", skFixSearch: "Search", skFixNone: "No results. Try the English name or add the country.", skFixing: "Searching…", skStay: (a, b, n) => n > 1 ? `${a} – ${b} · ${n} days` : `${a} · 1 day`, legTagKm: "Distance", legTagDur: "Time", legDrive: (km, dur) => `${km} by car · ${dur}`, legNoRoad: "No road (sea crossing etc.)", legLoading: "Calculating driving distance…", legFail: "Couldn't get driving distances.", legRetry: "Retry", legTotal: (km, dur) => `Total by car ${km} · ${dur}`, legNoRoadTag: "No road", durHM: (h, m) => h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`, skMenuShare: "Share (calendar image)", skMenuDelete: "Delete outline", skShape: "Image shape", skShapeTall: "Phone (portrait)", skShapeWide: "PC (landscape)", skShare: "Share", skShareTitle: "Share outline", skShareSub: "Makes a calendar image. On phones you can send it straight from the share sheet.", fileSketch: "outline",
     photos: "Photos", addPhoto: "+ Photo", removePhoto: "Remove photo", photoCount: (n) => `${n} photo${n > 1 ? "s" : ""}`, prev: "Previous", next: "Next",
     photoMax: "An event can have up to 4 photos.", photoPreparing: "Preparing photos… (iPhone photos can take a few seconds)",
     photoBad: "This file couldn't be read as a photo. Pick another photo, or take a screenshot of it and add that.",
@@ -1757,11 +1761,14 @@ async function renderSkMap() {
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(skMap);
     skMapLayer = L.layerGroup().addTo(skMap);
     // 오른쪽 위: 지도 위 차 거리·시간 라벨 켜고 끄기 (이 기기에 기억)
+    // 거리·시간 버튼을 따로: 누를 때마다 진하게(보임) ↔ 연하게(숨김)
     const TagCtl = L.Control.extend({ onAdd() {
-      const b = L.DomUtil.create("button", "sk-tagtog"); b.type = "button"; b.id = "skTagTog";
-      L.DomEvent.disableClickPropagation(b);
-      b.onclick = () => { skLegTags = !skLegTags; try { localStorage.setItem("trip.legTags", skLegTags ? "1" : "0"); } catch {} applyLegTags(); };
-      return b;
+      const box = L.DomUtil.create("div", "sk-tagtogs"); L.DomEvent.disableClickPropagation(box); L.DomEvent.disableScrollPropagation(box);
+      for (const k of ["km", "dur"]) {
+        const b = L.DomUtil.create("button", "sk-tagtog", box); b.type = "button"; b.dataset.k = k;
+        b.onclick = () => { skLegShow[k] = !skLegShow[k]; try { localStorage.setItem("trip.legShow", JSON.stringify(skLegShow)); } catch {} applyLegTags(); };
+      }
+      return box;
     } });
     new TagCtl({ position: "topright" }).addTo(skMap);
     applyLegTags();
@@ -1813,12 +1820,13 @@ function drawSkMap(inf, places, geo) {
 }
 // ---------- 차로 이동 거리·시간 (OSRM 길찾기, OpenStreetMap 도로 기준) ----------
 const OSRM = "https://router.project-osrm.org/route/v1/driving/";
-let skLegTags = true;
-try { if (localStorage.getItem("trip.legTags") === "0") skLegTags = false; } catch {}
+const skLegShow = { km: true, dur: true }; // 지도 위 라벨에 거리/시간 보이기 (이 기기에 기억)
+try { const v = JSON.parse(localStorage.getItem("trip.legShow") || "null"); if (v && typeof v === "object") { skLegShow.km = v.km !== false; skLegShow.dur = v.dur !== false; } } catch {}
 function applyLegTags() {
-  $("skMap").classList.toggle("no-legtags", !skLegTags);
-  const b = document.getElementById("skTagTog"); if (!b) return;
-  b.textContent = `🚗 ${t("legTagBtn")} ${skLegTags ? "ON" : "OFF"}`; b.setAttribute("aria-pressed", String(skLegTags));
+  const m = $("skMap");
+  m.classList.toggle("no-km", !skLegShow.km); m.classList.toggle("no-dur", !skLegShow.dur);
+  m.classList.toggle("no-legtags", !skLegShow.km && !skLegShow.dur);
+  document.querySelectorAll(".sk-tagtog").forEach((b) => { const k = b.dataset.k; b.textContent = t(k === "km" ? "legTagKm" : "legTagDur"); b.setAttribute("aria-pressed", String(skLegShow[k])); });
 }
 const legCache = new Map(); // "lng,lat;lng,lat" → { km, sec, line } | { noRoad: true }
 let legSeq = 0;
@@ -1864,7 +1872,7 @@ async function drawSkLegs(inf, geo) {
       const line = l.r.line.length > 1 ? l.r.line : [l.ga, l.gb];
       L.polyline(line, { color: "#ffffff", weight: 7, opacity: .9 }).addTo(skMapLayer);
       L.polyline(line, { color: "#0f766e", weight: 4, opacity: .9 }).addTo(skMapLayer);
-      tag = `<span>${esc(fmtKm(l.r.km))} · ${esc(fmtDur(l.r.sec))}</span>`; mid = line[Math.floor(line.length / 2)];
+      tag = `<span><i class="km">${esc(fmtKm(l.r.km))}</i><i class="sep"> · </i><i class="dur">${esc(fmtDur(l.r.sec))}</i></span>`; mid = line[Math.floor(line.length / 2)];
     }
     if (mid) L.marker(mid, { icon: L.divIcon({ className: "sk-leg-tag", iconSize: [0, 0], html: tag }), interactive: false, keyboard: false, zIndexOffset: -500 }).addTo(skMapLayer);
     row.append(info); box.append(row);
@@ -1926,15 +1934,22 @@ async function deleteSketch(id, title) {
   catch (ex) { console.error(ex); toast(t("skSaveFail")); }
 }
 // ---------- 스케치 공유: 달력 모양 이미지 (스케치 기간의 달마다 하나씩, 위아래로) ----------
+function clampLines(el, max) {
+  const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.25;
+  const limit = lh * max + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 1;
+  if (el.offsetHeight <= limit) return;
+  const full = el.textContent; let lo = 0, hi = full.length;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; el.textContent = full.slice(0, mid).trimEnd() + "…"; if (el.offsetHeight <= limit) lo = mid; else hi = mid - 1; }
+  el.textContent = full.slice(0, lo).trimEnd() + "…";
+}
 function buildSketchImage(box, tall, src) {
   const inf = sketchInfo(src.cells);
   const root = document.createElement("div"); root.className = "xc" + (tall ? " tall" : "");
   const top = document.createElement("div"); top.className = "xc-top";
   const left = document.createElement("div");
   const ti = document.createElement("div"); ti.className = "xc-title"; ti.textContent = src.title || t("newSketchTitle");
-  const sub = document.createElement("div"); sub.className = "xc-sub";
-  sub.textContent = inf ? `${rangeText(inf.first, inf.days)} · ${inf.route.join(" → ")}` : t("skEmpty");
-  left.append(ti, sub); top.append(left); if (!tall) top.append(brandRow("xw-brand")); root.append(top); // 휴대폰용은 하단 로고만
+  left.append(ti); // 제목 + 달력만 (경로 요약은 넣지 않아요)
+  top.append(left); if (!tall) top.append(brandRow("xw-brand")); root.append(top); // 휴대폰용은 하단 로고만
   const months = [];
   if (inf) { let m = new Date(parseIso(inf.first).getFullYear(), parseIso(inf.first).getMonth(), 1); const end = parseIso(inf.last); while (m <= end) { months.push(m); m = new Date(m.getFullYear(), m.getMonth() + 1, 1); } }
   else { const n = new Date(); months.push(skMonth || new Date(n.getFullYear(), n.getMonth(), 1)); }
@@ -1958,6 +1973,11 @@ function buildSketchImage(box, tall, src) {
   }
   root.append(brandFoot("xw-foot"));
   box.append(root);
+  // 장소 이름이 길면: 장소가 하나인 날은 2줄, 둘인 날은 1줄까지만 쓰고 나머지는 …으로 (이미지가 늘어나지 않게)
+  for (const cell of root.querySelectorAll(".xc-day")) {
+    const tx = cell.querySelectorAll(".txt"); const max = tx.length > 1 ? 1 : 2;
+    for (const el of tx) clampLines(el, max);
+  }
   return root;
 }
 let skFile = null, skPrevUrl = "";
