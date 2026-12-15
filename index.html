@@ -1460,6 +1460,19 @@ async function applySketch(text) {
   await saveSketch({ cells });
 }
 $("skForm").addEventListener("submit", (e) => { e.preventDefault(); applySketch($("skText").value); });
+// 휴대폰: 키보드가 떠 있을 때 버튼을 누르면 키보드가 먼저 내려가면서 아래 붙은 입력 칸이 움직여
+// 첫 탭이 버튼에 안 닿아요. 손가락을 뗄 때 바로 그 버튼을 눌러 한 번에 되게 해요.
+{
+  let tx = 0, ty = 0, tb = null;
+  $("skEdit").addEventListener("touchstart", (e) => { tb = e.target.closest("button"); const p = e.touches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  $("skEdit").addEventListener("touchend", (e) => {
+    const b = tb; tb = null; if (!b || b.disabled || e.target.closest("button") !== b) return;
+    const p = e.changedTouches[0]; if (Math.abs(p.clientX - tx) > 10 || Math.abs(p.clientY - ty) > 10) return;
+    e.preventDefault(); // 따라오는 click 은 막고 바로 실행
+    b.click();
+    if (!$("skEdit").contains(document.activeElement) || $("skEdit").hidden) document.activeElement?.blur?.();
+  });
+}
 $("skClear").onclick = () => applySketch("");
 $("skCancel").onclick = () => { skSelA = skSelB = null; renderSketch(); };
 $("skPrev").onclick = () => { skMonth = new Date(skMonth.getFullYear(), skMonth.getMonth() - 1, 1); renderSketch(); };
