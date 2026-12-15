@@ -104,11 +104,10 @@ a { color: inherit; }
 .sk-card .places { font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
 /* 홈 목록 보기: 긴 줄(기본) / 격자(정사각형) */
 .home-title { display: flex; align-items: center; gap: 10px; }
-.view-tog { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; background: var(--surface); }
-.view-tog button { width: 34px; height: 30px; border: 0; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; padding: 0; }
-.view-tog button + button { border-left: 1px solid var(--line-strong); }
-.view-tog button svg { width: 17px; height: 17px; display: block; }
-.view-tog button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.view-tog { width: 36px; height: 32px; flex: none; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--muted); display: flex; align-items: center; justify-content: center; padding: 0; }
+.view-tog:hover { color: var(--accent); border-color: var(--accent); }
+.view-tog svg { width: 18px; height: 18px; display: block; }
+.home-head .actions { flex-wrap: nowrap; }
 .trips.as-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .trips.as-grid .trip-card { display: flex; }
 .trips.as-grid .trip-card > a { flex: 1; padding: 14px; overflow: hidden; }
@@ -458,13 +457,10 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
     <div class="home-head">
       <div class="home-title">
         <h1 data-i18n="myTrips">내 여행</h1>
-        <div class="view-tog" role="group" aria-label="보기 방식" data-i18n-aria="viewMode">
-          <button type="button" data-view="grid" aria-pressed="false" aria-label="격자로 보기" data-i18n-aria="viewGrid" data-i18n-title="viewGrid" title="격자로 보기"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5.5" height="5.5" rx="1"/><rect x="10.5" y="2" width="5.5" height="5.5" rx="1"/><rect x="2" y="10.5" width="5.5" height="5.5" rx="1"/><rect x="10.5" y="10.5" width="5.5" height="5.5" rx="1"/></svg></button>
-          <button type="button" data-view="list" aria-pressed="true" aria-label="목록으로 보기" data-i18n-aria="viewList" data-i18n-title="viewList" title="목록으로 보기"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="14" height="14" rx="1.5"/><path d="M2 6.67h14M2 11.33h14"/></svg></button>
-        </div>
+        <button class="view-tog" id="viewTog" type="button"></button>
       </div>
       <div class="actions">
-        <button class="btn" id="importBtn" type="button" data-i18n="importBtn">여행 파일 열기</button>
+        <button class="btn" id="importBtn" type="button" data-i18n="importBtn">파일 열기</button>
         <button class="btn primary" id="newTripBtn" type="button" data-i18n="newTripBtn">+ 새 여행 만들기</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
@@ -819,7 +815,7 @@ const I18N = {
     nFiles: (n) => `파일 ${n}개`, shared: "공유했어요.", savedFiles: (n) => `파일 ${n}개를 저장했어요.`, savedFile: (f) => `${f} 파일을 저장했어요.`,
     shareFail: "공유하지 못했어요. ‘파일로 저장’으로 받은 뒤 보내 보세요.", saveFileFail: "저장하지 못했어요. 다시 해보세요.",
     // 여행 파일 · 카드 메뉴
-    importBtn: "여행 파일 열기", moreActions: "더보기", menuShare: "공유 (여행 파일 보내기)", menuLeave: "내 목록에서 빼기",
+    importBtn: "파일 열기", moreActions: "더보기", menuShare: "공유 (여행 파일 보내기)", menuLeave: "내 목록에서 빼기",
     delTripQ: (n) => `‘${n}’ 여행을 삭제할까요?`, delTripBody: "함께하는 사람 모두에게서 사라지고 되돌릴 수 없어요.",
     leaveQ: (n) => `‘${n}’을(를) 내 목록에서 뺄까요?`, leaveBody: "여행은 그대로 남아 있어서 다른 사람들은 계속 볼 수 있어요. 링크로 다시 들어오면 다시 참여돼요.",
     leave: "빼기", left: "내 목록에서 뺐어요", leaveFail: "목록에서 빼지 못했어요. 잠시 후 다시 해보세요.", deleteFail: "여행을 삭제하지 못했어요. 다시 해보세요.",
@@ -934,7 +930,7 @@ const I18N = {
     page: (i, n) => `Page ${i} of ${n}`, previewMaking: "Making the preview…", previewFail: "Couldn't make the preview.", previewFailHint: "Check your internet connection and pick the format again.",
     nFiles: (n) => `${n} files`, shared: "Shared.", savedFiles: (n) => `Saved ${n} files.`, savedFile: (f) => `Saved ${f}.`,
     shareFail: "Couldn't share. Save the file first, then send it.", saveFileFail: "Couldn't save. Try again.",
-    importBtn: "Open trip file", moreActions: "More actions", menuShare: "Share (send trip file)", menuLeave: "Remove from my trips",
+    importBtn: "Open file", moreActions: "More actions", menuShare: "Share (send trip file)", menuLeave: "Remove from my trips",
     delTripQ: (n) => `Delete “${n}”?`, delTripBody: "It disappears for everyone on the trip and can't be undone.",
     leaveQ: (n) => `Remove “${n}” from your trips?`, leaveBody: "The trip stays for everyone else. Opening its link again adds it back.",
     leave: "Remove", left: "Removed from your trips", leaveFail: "Couldn't remove it. Try again in a moment.", deleteFail: "Couldn't delete the trip. Try again.",
@@ -977,6 +973,7 @@ function applyStatic() {
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
   const lb = document.getElementById("langBtn"); if (lb) lb.textContent = t("langBtn");
+  if (typeof applyHomeView === "function" && document.getElementById("viewTog")) try { applyHomeView(); } catch {}
 }
 
 
@@ -1207,14 +1204,21 @@ window.addEventListener("hashchange", route);
 // 목록 보기 방식: 격자(정사각형) / 긴 줄 — 이 기기에만 기억해요. 여행·스케치 목록 둘 다 적용
 let homeView = "list";
 try { if (localStorage.getItem("trip.homeView") === "grid") homeView = "grid"; } catch {}
+const VIEW_ICONS = {
+  grid: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="5.5" height="5.5" rx="1"/><rect x="10.5" y="2" width="5.5" height="5.5" rx="1"/><rect x="2" y="10.5" width="5.5" height="5.5" rx="1"/><rect x="10.5" y="10.5" width="5.5" height="5.5" rx="1"/></svg>',
+  list: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="1.5"/><path d="M2 6.67h14M2 11.33h14"/></svg>',
+};
+// 버튼 하나: 지금 목록이면 격자 아이콘, 격자면 목록 아이콘 (누르면 그 모양으로 바뀌어요)
 function applyHomeView() {
   for (const id of ["tripList", "sketchList"]) $(id).classList.toggle("as-grid", homeView === "grid");
-  document.querySelectorAll(".view-tog button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === homeView)));
+  const next = homeView === "grid" ? "list" : "grid", b = $("viewTog");
+  b.innerHTML = VIEW_ICONS[next];
+  const label = t(next === "grid" ? "viewGrid" : "viewList"); b.title = label; b.setAttribute("aria-label", label);
 }
-document.querySelectorAll(".view-tog button").forEach((b) => b.onclick = () => {
-  homeView = b.dataset.view; applyHomeView();
+$("viewTog").onclick = () => {
+  homeView = homeView === "grid" ? "list" : "grid"; applyHomeView();
   try { localStorage.setItem("trip.homeView", homeView); } catch {}
-});
+};
 applyHomeView();
 function openHome() {
   tripId = null; trip = null;
