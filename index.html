@@ -273,7 +273,8 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .act-sep { width: 1px; height: 22px; background: var(--line-strong); margin: 0 2px; }
 .btn.map-btn { gap: 5px; color: var(--ink); }
 .btn.map-btn svg { width: 14px; height: 14px; }
-.btn.map-btn-m { display: none; }
+.btn.map-btn-m, .btn.share-menu-btn { display: none; }
+.card-menu.pop { position: fixed; top: auto; right: auto; z-index: 30; }
 /* 여행 제목 옆 톱니바퀴 = 여행 설정 */
 .title-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .title-row .trip-title { min-width: 0; }
@@ -519,6 +520,9 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
   .btn.map-btn-m { display: inline-flex; order: 3; }
   .top .actions > * { order: 5; }
   #addBtn { order: 1; } #exportBtn { order: 2; } #mapBtnM { order: 3; }
+  /* 휴대폰: 이미지·지도·링크·텍스트는 ‘일정 공유’ 하나로 묶어요 */
+  .top .actions #exportBtn, .top .actions #mapBtnM, .top .actions #shareBtn, .top .actions #copyBtn { display: none; }
+  .top .actions .btn.share-menu-btn { display: inline-flex; order: 2; gap: 4px; }
   .notes { gap: 4px 10px; padding-block: 0 8px; }
   .legend { display: none; }
   .zoom > span { display: none; }
@@ -663,6 +667,7 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
       </div>
       <div class="actions">
         <button class="btn primary" id="addBtn" type="button" data-i18n="addBtn">+ 일정 추가</button>
+        <button class="btn share-menu-btn" id="shareMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span data-i18n="shareMenu">일정 공유</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <button class="btn" id="exportBtn" type="button" data-i18n="exportBtn">이미지·PDF</button>
         <button class="btn" id="shareBtn" type="button" data-i18n="shareBtn">링크 복사</button>
         <button class="btn" id="copyBtn" type="button" data-i18n="copyBtn">텍스트 복사</button>
@@ -944,7 +949,7 @@ const I18N = {
     myTrips: "내 여행", newTripBtn: "+ 새 여행 만들기",
     missingTitle: "여행을 찾을 수 없어요", missingBody: "링크가 정확한지 확인하거나, 여행을 만든 사람에게 링크를 다시 받아 보세요.", toMyTrips: "내 여행으로",
     loading: "불러오는 중…",
-    addBtn: "+ 일정 추가", exportBtn: "이미지·PDF", shareBtn: "링크 복사", copyBtn: "텍스트 복사", settingsBtn: "여행 설정",
+    addBtn: "+ 일정 추가", shareMenu: "일정 공유", exportBtn: "이미지·PDF", shareBtn: "링크 복사", copyBtn: "텍스트 복사", settingsBtn: "여행 설정",
     guestBanner: "보기 전용이에요. 로그인하면 이 여행을 함께 편집할 수 있어요.",
     zoomLabel: "시간 간격", zoomNarrower: "아주 좁게", zoomNarrow: "좁게", zoomNormal: "보통", zoomWide: "넓게", zoomWider: "아주 넓게",
     nameLabel: "이름 (개인 이름 또는 단체 이름)", namePh: "예: 김민지, OO교회 청년부",
@@ -1067,7 +1072,7 @@ const I18N = {
     myTrips: "My trips", newTripBtn: "+ New trip",
     missingTitle: "Trip not found", missingBody: "Check that the link is complete, or ask the person who made the trip to send it again.", toMyTrips: "Go to my trips",
     loading: "Loading…",
-    addBtn: "+ Add event", exportBtn: "Image · PDF", shareBtn: "Copy link", copyBtn: "Copy text", settingsBtn: "Trip settings",
+    addBtn: "+ Add event", shareMenu: "Share", exportBtn: "Image · PDF", shareBtn: "Copy link", copyBtn: "Copy text", settingsBtn: "Trip settings",
     guestBanner: "View only. Log in to edit this trip together.",
     zoomLabel: "Time scale", zoomNarrower: "Tightest", zoomNarrow: "Tight", zoomNormal: "Normal", zoomWide: "Wide", zoomWider: "Wider",
     nameLabel: "Name (person or group)", namePh: "e.g. Jamie, Hiking Club",
@@ -1534,7 +1539,7 @@ $("skListClose").onclick = () => { show("sketchSheet", false); stopSketchList();
 // ---------- 내 여행 카드 메뉴 (⋮) ----------
 function closeCardMenus() {
   document.querySelectorAll(".card-menu").forEach((m) => m.remove());
-  document.querySelectorAll('.kebab[aria-expanded="true"]').forEach((k) => k.setAttribute("aria-expanded", "false"));
+  document.querySelectorAll('.kebab[aria-expanded="true"], .share-menu-btn[aria-expanded="true"]').forEach((k) => k.setAttribute("aria-expanded", "false"));
 }
 document.addEventListener("click", (e) => { if (!e.target.closest(".card-menu")) closeCardMenus(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCardMenus(); });
@@ -1559,6 +1564,24 @@ function openMenu(card, kebab, items) {
   if (menu.getBoundingClientRect().left < 8) { menu.style.right = "auto"; menu.style.left = "4px"; }
   menu.querySelector("button").focus();
 }
+
+// 휴대폰 ‘일정 공유’: 이미지·PDF / 지도 / 링크 복사 / 텍스트 복사를 작은 메뉴로
+$("shareMenuBtn").onclick = (ev) => {
+  ev.stopPropagation();
+  const btn = $("shareMenuBtn");
+  openMenu(document.body, btn, [
+    [t("exportBtn"), () => $("exportBtn").click()],
+    [t("mapBtn"), () => $("mapBtnM").click()],
+    [t("shareBtn"), () => $("shareBtn").click()],
+    [t("copyBtn"), () => $("copyBtn").click()],
+  ]);
+  const menu = document.body.querySelector(":scope > .card-menu"); if (!menu) return;
+  menu.classList.add("pop");
+  const r = btn.getBoundingClientRect(), w = menu.offsetWidth;
+  menu.style.top = `${Math.round(r.bottom + 6)}px`;
+  menu.style.left = `${Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8)))}px`;
+};
+addEventListener("scroll", () => { if (document.body.querySelector(":scope > .card-menu.pop")) closeCardMenus(); }, { passive: true });
 
 // ---------- 확인 창 (한 번 더 물어보기) ----------
 let cfResolve = null;
