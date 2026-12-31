@@ -310,6 +310,10 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
 .body { position: relative; height: calc(var(--hour) * 24); background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line-soft) 1px, transparent 1px); background-size: 100% var(--hour), 100% calc(var(--hour) / 2); background-position: 0 0, 0 calc(var(--hour) / 2); touch-action: pan-x pan-y; }
 .editable .body { cursor: crosshair; }
 
+.btn.undo-btn { padding: 7px 9px; }
+.btn.undo-btn:disabled { opacity: .35; cursor: default; }
+.ev { -webkit-touch-callout: none; -webkit-user-select: none; }
+.ev.lifted { box-shadow: 0 6px 18px rgba(0,0,0,.25); transform: scale(1.03); z-index: 6; }
 .ev { position: absolute; border-radius: 6px; padding: 4px 6px 6px; overflow: hidden; border-left: 3px solid var(--ev); background: var(--ev-bg); color: var(--ink); font-size: 12px; line-height: 1.3; cursor: pointer; user-select: none; box-sizing: border-box; }
 .editable .ev { cursor: grab; }
 .ev.dragging { box-shadow: var(--shadow); z-index: 5; cursor: grabbing; opacity: .95; }
@@ -667,6 +671,7 @@ h2.trip-title { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance
       </div>
       <div class="actions">
         <button class="btn primary" id="addBtn" type="button" data-i18n="addBtn">+ 일정 추가</button>
+        <button class="btn undo-btn" id="undoBtn" type="button" aria-label="실행 취소" title="실행 취소 (Ctrl+Z)" data-i18n-aria="undo" data-i18n-title="undoTitle" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M4.6 14a8 8 0 1 0 1.9-8.3L4 9"/></svg></button>
         <button class="btn share-menu-btn" id="shareMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false"><span data-i18n="shareMenu">일정 공유</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <button class="btn" id="exportBtn" type="button" data-i18n="exportBtn">이미지·PDF</button>
         <button class="btn" id="shareBtn" type="button" data-i18n="shareBtn">링크 복사</button>
@@ -949,7 +954,7 @@ const I18N = {
     myTrips: "내 여행", newTripBtn: "+ 새 여행 만들기",
     missingTitle: "여행을 찾을 수 없어요", missingBody: "링크가 정확한지 확인하거나, 여행을 만든 사람에게 링크를 다시 받아 보세요.", toMyTrips: "내 여행으로",
     loading: "불러오는 중…",
-    addBtn: "+ 일정 추가", shareMenu: "일정 공유", exportBtn: "이미지·PDF", shareBtn: "링크 복사", copyBtn: "텍스트 복사", settingsBtn: "여행 설정",
+    addBtn: "+ 일정 추가", shareMenu: "일정 공유", undo: "실행 취소", undoTitle: "실행 취소 (Ctrl+Z)", undone: "되돌렸어요.", undoNone: "되돌릴 게 없어요.", trimmed: (n) => `겹친 일정 ${n}개의 시간을 줄였어요. 실행 취소로 되돌릴 수 있어요.`, exportBtn: "이미지·PDF", shareBtn: "링크 복사", copyBtn: "텍스트 복사", settingsBtn: "여행 설정",
     guestBanner: "보기 전용이에요. 로그인하면 이 여행을 함께 편집할 수 있어요.",
     zoomLabel: "시간 간격", zoomNarrower: "아주 좁게", zoomNarrow: "좁게", zoomNormal: "보통", zoomWide: "넓게", zoomWider: "아주 넓게",
     nameLabel: "이름 (개인 이름 또는 단체 이름)", namePh: "예: 김민지, OO교회 청년부",
@@ -1072,7 +1077,7 @@ const I18N = {
     myTrips: "My trips", newTripBtn: "+ New trip",
     missingTitle: "Trip not found", missingBody: "Check that the link is complete, or ask the person who made the trip to send it again.", toMyTrips: "Go to my trips",
     loading: "Loading…",
-    addBtn: "+ Add event", shareMenu: "Share", exportBtn: "Image · PDF", shareBtn: "Copy link", copyBtn: "Copy text", settingsBtn: "Trip settings",
+    addBtn: "+ Add event", shareMenu: "Share", undo: "Undo", undoTitle: "Undo (Ctrl+Z)", undone: "Undone.", undoNone: "Nothing to undo.", trimmed: (n) => `Shortened ${n} overlapping event${n > 1 ? "s" : ""}. Undo to restore.`, exportBtn: "Image · PDF", shareBtn: "Copy link", copyBtn: "Copy text", settingsBtn: "Trip settings",
     guestBanner: "View only. Log in to edit this trip together.",
     zoomLabel: "Time scale", zoomNarrower: "Tightest", zoomNarrow: "Tight", zoomNormal: "Normal", zoomWide: "Wide", zoomWider: "Wider",
     nameLabel: "Name (person or group)", namePh: "e.g. Jamie, Hiking Club",
@@ -2594,16 +2599,18 @@ function renderTrip() {
     if (names.length) { mem.append(t("coEditors")); const b = document.createElement("b"); b.textContent = names.join(" · "); mem.append(b); }
   }
   board.classList.toggle("editable", canWrite);
-  show("addBtn", canWrite); show("settingsBtn", canWrite);
+  show("addBtn", canWrite); show("settingsBtn", canWrite); show("undoBtn", canWrite); syncUndo();
   show("guestBanner", !!trip && !me);
 
   const hours = Array.from({ length: 23 }, (_, i) => `<span style="top:calc(var(--hour) * ${i + 1})">${pad(i + 1)}:00</span>`).join("");
   let html = `<div class="rail"><div class="head"></div><div class="hours">${hours}</div></div>`;
   const byDay = Array.from({ length: info.days }, () => []);
   let outside = 0;
+  const trimPrev = drag && (drag.mode === "move" || drag.mode === "resize") && drag.moved ? overlapTrims(drag.id, drag.day, drag.start, drag.end) : null;
   for (const [id, e] of events) {
     let ev = { id, ...e };
     if (drag && drag.id === id && drag.moved) ev = { ...ev, day: drag.day, start: drag.start, end: drag.end };
+    else if (trimPrev && trimPrev.has(id)) ev = { ...ev, ...trimPrev.get(id) };
     if (ev.day >= info.days) { outside++; continue; }
     // 자정을 넘는 일정은 날짜 칸마다 조각으로 나눠 그려요
     for (let d = ev.day; d < info.days; d++) {
@@ -2765,7 +2772,24 @@ board.addEventListener("pointerdown", (e) => {
   const touch = e.pointerType !== "mouse";
   if (evEl) {
     const id = evEl.dataset.id; const ev = events.get(id); if (!ev) return;
-    if (!canWrite || touch) { drag = { mode: "tap", id, x: e.clientX, y: e.clientY }; return; }
+    if (!canWrite) { drag = { mode: "tap", id, x: e.clientX, y: e.clientY }; return; }
+    if (touch) {
+      // 휴대폰: 짧게 누르면 열기, 꾹 누르면(0.45초) 집어서 다른 시간·날짜로 옮기기
+      const offset = absAt(body, e.clientY) - (ev.day * 1440 + ev.start);
+      const lp = { mode: "tap", id, x: e.clientX, y: e.clientY };
+      // 끌면서 시간표를 다시 그리면 손가락이 잡은 칸이 사라져요 → 그 칸 자체에서 스크롤을 막고, 손가락 움직임은 시간표 틀이 받아요
+      const stopScroll = (te) => { if (drag && drag.touch && drag.mode === "move") te.preventDefault(); };
+      evEl.addEventListener("touchmove", stopScroll, { passive: false });
+      const pid = e.pointerId;
+      lp.timer = setTimeout(() => {
+        if (drag !== lp) return;
+        drag = { mode: "move", touch: true, id, day: ev.day, start: ev.start, end: ev.end, x: lp.x, y: lp.y, offset, moved: false, held: true };
+        try { wrap.setPointerCapture(pid); } catch {}
+        try { navigator.vibrate?.(25); } catch {}
+        evEl.classList.add("lifted");
+      }, 450);
+      drag = lp; return;
+    }
     drag = { mode: e.target.dataset.grip === "1" ? "resize" : "move", id, day: ev.day, start: ev.start, end: ev.end, x: e.clientX, y: e.clientY, offset: absAt(body, e.clientY) - (ev.day * 1440 + ev.start), moved: false };
     e.preventDefault(); return;
   }
@@ -2778,7 +2802,7 @@ board.addEventListener("pointerdown", (e) => {
 window.addEventListener("pointermove", (e) => {
   if (!drag) return;
   const dist = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
-  if (drag.mode === "tap" || drag.mode === "tapcreate") { if (dist > 8) drag = null; return; }
+  if (drag.mode === "tap" || drag.mode === "tapcreate") { if (dist > 8) { clearTimeout(drag.timer); drag = null; } return; }
   if (dist > 4) drag.moved = true;
   if (!drag.moved) return;
   const body = bodyAt(e.clientX, e.clientY);
@@ -2808,7 +2832,7 @@ window.addEventListener("pointermove", (e) => {
 function presetFromAbs(sAbs, eAbs) { const day = Math.floor(sAbs / 1440); return { day, start: sAbs - day * 1440, end: eAbs - day * 1440 }; }
 window.addEventListener("pointerup", async () => {
   if (!drag) return;
-  const d = drag; drag = null;
+  const d = drag; drag = null; clearTimeout(d.timer);
   if (d.mode === "tap") return openEditor(d.id);
   if (d.mode === "tapcreate") return openEditor(null, presetFromAbs(d.abs, Math.min(d.abs + 60, info.days * 1440)));
   if (d.mode === "create") {
@@ -2817,12 +2841,75 @@ window.addEventListener("pointerup", async () => {
   }
   const ev = events.get(d.id);
   if (!ev) return renderTrip();
-  if (!d.moved) { renderTrip(); return openEditor(d.id); }
+  if (!d.moved) { renderTrip(); return d.held ? undefined : openEditor(d.id); }
+  if (ev.day === d.day && ev.start === d.start && ev.end === d.end) return renderTrip();
   const next = stamp({ ...ev, day: d.day, start: d.start, end: d.end }, ev);
-  events.set(d.id, next); renderTrip();
-  await saveEvent(d.id, next);
+  // 옮긴 자리에 겹치는 일정은 줄여요 (예: 10–14시 일정 위에 12시 일정을 놓으면 10–12시로)
+  const trims = d.mode === "move" || d.mode === "resize" ? overlapTrims(d.id, d.day, d.start, d.end) : new Map();
+  const changes = [{ id: d.id, before: ev, after: next }];
+  for (const [tid, tv] of trims) { const old = events.get(tid); changes.push({ id: tid, before: old, after: stamp({ ...old, ...tv }, old) }); }
+  for (const c of changes) events.set(c.id, c.after);
+  renderTrip();
+  pushUndo({ changes });
+  for (const c of changes) await saveEvent(c.id, c.after);
+  if (trims.size) toast(t("trimmed", trims.size));
 });
-window.addEventListener("pointercancel", () => { if (drag) { drag = null; renderTrip(); } });
+window.addEventListener("pointercancel", () => { if (drag) { clearTimeout(drag.timer); const was = drag; drag = null; if (was.mode !== "tap" && was.mode !== "tapcreate") renderTrip(); } });
+// 꾹 눌러 집은 뒤에는 손가락을 움직여도 화면이 스크롤되지 않게 해요
+board.addEventListener("touchmove", (e) => { if (drag && drag.touch && drag.mode === "move") e.preventDefault(); }, { passive: false });
+board.addEventListener("contextmenu", (e) => { if (e.target.closest(".ev")) e.preventDefault(); });
+
+// 겹침 줄이기: 옮긴 일정(day, start, end)과 겹치는 다른 일정의 바뀐 시간을 돌려줘요
+//  - 앞에서 시작해 겹치면 끝을 옮긴 일정 시작으로, 뒤로 이어지면 시작을 옮긴 일정 끝으로
+//  - 완전히 덮이는 일정과 숙소(며칠씩 걸치는 일정)는 그대로 둬요
+function overlapTrims(id, day, start, end) {
+  const xs = day * 1440 + start, xe = day * 1440 + end, out = new Map();
+  for (const [oid, o] of events) {
+    if (oid === id || o.cat === "stay") continue;
+    const ys = o.day * 1440 + o.start, ye = o.day * 1440 + o.end;
+    if (ye <= xs || ys >= xe) continue;
+    if (ys < xs) { if (xs - ys >= 5) out.set(oid, { end: xs - o.day * 1440 }); }
+    else if (ye > xe) { const nd = Math.floor(xe / 1440), ns = xe - nd * 1440; if (ye - xe >= 5 && ns <= 1425) out.set(oid, { day: nd, start: ns, end: ye - nd * 1440 }); }
+  }
+  return out;
+}
+
+// ---------- 실행 취소 (버튼 또는 Ctrl/⌘+Z) ----------
+// 이 화면에서 내가 한 일(옮기기·늘이기·추가·수정·삭제)을 한 단계씩 되돌려요
+let undoStack = [];
+function pushUndo(entry) { undoStack.push({ tripId, ...entry }); if (undoStack.length > 40) undoStack.shift(); syncUndo(); }
+function syncUndo() { const b = $("undoBtn"); if (b) b.disabled = !undoStack.some((u) => u.tripId === tripId); }
+async function backupPhotos(ids) {
+  const out = [];
+  for (const pid of ids) { try { const snap = await F.getDoc(photoRef(pid)); if (snap.exists()) out.push({ id: pid, ...snap.data() }); } catch (ex) { console.warn(ex); } }
+  return out;
+}
+async function undo() {
+  if (!canWrite || !trip) return;
+  let i = undoStack.length - 1; while (i >= 0 && undoStack[i].tripId !== tripId) i--;
+  if (i < 0) { toast(t("undoNone")); return; }
+  const u = undoStack.splice(i, 1)[0]; syncUndo();
+  for (const p of u.photos || []) { try { await F.setDoc(photoRef(p.id), { data: p.data, eventId: p.eventId, createdBy: p.createdBy || me.uid, createdAt: p.createdAt || Date.now() }); fullCache.set(p.id, p.data); } catch (ex) { console.warn(ex); } }
+  const restored = new Map();
+  for (const c of u.changes) {
+    if (c.before) { const b = stamp({ ...c.before }, c.before); restored.set(c.id, b); events.set(c.id, b); }
+    else events.delete(c.id);
+  }
+  renderTrip();
+  let ok = true;
+  // 저장하는 사이 들어온 실시간 변경에 덮이지 않게, 되돌린 값을 그대로 저장해요
+  for (const c of u.changes) {
+    if (c.before) ok = (await saveEvent(c.id, restored.get(c.id))) && ok;
+    else ok = (await removeEvent(c.id, (c.after?.photos || []).map((p) => p.id))) && ok;
+  }
+  if (ok) toast(t("undone"));
+}
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z") return;
+  if (e.target.closest("input, textarea, select, [contenteditable]")) return; // 글자 입력 중엔 브라우저 기본 되돌리기
+  if (!trip || $("tripView")?.hidden) return;
+  e.preventDefault(); undo();
+});
 board.addEventListener("keydown", (e) => { const el = e.target.closest(".ev"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openEditor(el.dataset.id); } });
 
 // ---------- editor ----------
@@ -3006,6 +3093,7 @@ $("fEnd").addEventListener("change", () => {
 const closeEditor = () => { show("editor", false); editingId = null; };
 $("fCancel").onclick = closeEditor;
 $("addBtn").onclick = () => openEditor(null, { day: 0, start: 540, end: 600 });
+$("undoBtn").onclick = () => undo();
 $("evForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!canWrite || edBusy) return;
@@ -3033,13 +3121,18 @@ $("evForm").addEventListener("submit", async (e) => {
     try { for (const p of newPhotos) await F.setDoc(photoRef(p.id), { data: p.full, eventId: id, createdBy: me.uid, createdAt: Date.now() }); }
     catch (ex) { console.error(ex); toast(ex && ex.code === "permission-denied" ? t("noPermission") : t("photoUploadFail")); return; }
   }
+  const entry = { changes: [{ id, before: prev || null, after: data }] };
+  if (removed.length) entry.photos = await backupPhotos(removed);
+  pushUndo(entry);
   if (await saveEvent(id, data)) { toast(wasNew ? t("added") : t("saved")); if (removed.length) deletePhotos(removed); }
 });
 $("fDelete").onclick = async () => {
   const btn = $("fDelete");
   if (!btn.classList.contains("armed")) { btn.classList.add("armed"); btn.textContent = t("deleteConfirm"); return; }
-  const id = editingId; const photoIds = (events.get(id)?.photos || []).map((p) => p.id); closeEditor();
+  const id = editingId; const old = events.get(id); const photoIds = (old?.photos || []).map((p) => p.id); closeEditor();
   events.delete(id); renderTrip();
+  const photos = photoIds.length ? await backupPhotos(photoIds) : [];
+  pushUndo({ changes: [{ id, before: old, after: null }], photos });
   if (await removeEvent(id, photoIds)) toast(t("deleted"));
 };
 
